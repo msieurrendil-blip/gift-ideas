@@ -1,0 +1,1726 @@
+html_code = r'''<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Cadeaux - Suivi & Dossiers d'événements</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Inter, Noto Sans, Noto Sans JP & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', '"Noto Sans"', '"Noto Sans JP"', '"Noto Sans SC"', 'Georgia', 'serif'],
+                        sans: ['Inter', '"Noto Sans"', '"Noto Sans JP"', '"Noto Sans SC"', 'sans-serif'],
+                    },
+                    colors: {
+                        status: {
+                            find: '#8ba1a8',      // Gris-bleu doux
+                            idea: '#e5a93c',      // Or / Ambre
+                            bought: '#22c55e',    // Vert émeraude
+                            wrapped: '#f45b69',   // Corail / Rouge doux
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #0a1914;
+            --bg-surface: #0f241c;
+            --bg-card-top: rgba(22, 51, 40, 0.92);
+            --bg-card-bottom: rgba(15, 36, 28, 0.96);
+            --bg-elevated: #1e4235;
+            --bg-elevated-hover: #2a5a48;
+            --bg-input: rgba(10, 25, 20, 0.85);
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --text-muted: rgba(238, 245, 240, 0.68);
+            --glow-accent: rgba(229, 169, 60, 0.12);
+            --scrollbar-thumb: #2a5a48;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: #f3f6f4;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.35s ease, color 0.2s ease;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-surface); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+        .card-glass {
+            background: linear-gradient(145deg, var(--bg-card-top), var(--bg-card-bottom));
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.42);
+            transition: background 0.35s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+        .card-glass:hover { border-color: var(--border-hover); }
+        .surface-elevated { background-color: var(--bg-elevated); transition: background-color 0.2s ease; }
+        .surface-elevated:hover { background-color: var(--bg-elevated-hover); }
+        .surface-input { background-color: var(--bg-input); border: 1px solid rgba(255, 255, 255, 0.14); color: #ffffff; }
+        .surface-input:focus { outline: none; border-color: #e5a93c; }
+        .text-muted-theme { color: var(--text-muted); }
+        .glow-orb { background-color: var(--glow-accent); transition: background-color 0.35s ease; }
+        .chip-active { background-color: #f3f6f4 !important; color: var(--bg-main) !important; border-color: #f3f6f4 !important; }
+        .theme-swatch-active { box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 4px #e5a93c; transform: scale(1.1); }
+    </style>
+</head>
+<body class="font-sans min-h-screen antialiased pb-20 selection:bg-status-idea/30 selection:text-white">
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+
+        <!-- VIEW 1: HOME -->
+        <div id="homeView">
+            <header class="card-glass rounded-3xl p-5 sm:p-7 mb-6 relative overflow-hidden">
+                <div class="glow-orb absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-wrap items-start justify-between gap-4 relative z-10">
+                    <div>
+                        <p id="lblDashboard" class="text-xs font-semibold uppercase tracking-[0.2em] text-status-idea mb-1.5">Tableau de bord</p>
+                        <h1 id="lblHomeTitle" class="font-serif text-3xl sm:text-4xl font-bold text-white tracking-tight">Mes Événements</h1>
+                        <p id="lblHomeSubtitle" class="text-muted-theme text-sm mt-1.5 max-w-xl leading-relaxed">
+                            Organisez vos idées et achats de cadeaux par dossier. Chaque modification est sauvegardée automatiquement sur cet appareil.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="langSelectHome" aria-label="Language"
+                            class="surface-elevated px-3 py-2.5 rounded-full text-xs font-medium text-white/90 border border-white/10 focus:outline-none cursor-pointer max-w-[160px]">
+                        </select>
+                        <button id="openThemeModalHomeBtn" title="Changer la couleur de fond" class="surface-elevated p-2.5 rounded-full text-white/90 border border-white/10 transition-all active:scale-95 inline-flex items-center gap-2">
+                            <i data-lucide="palette" class="w-4 h-4 text-status-idea"></i>
+                            <span id="lblThemeBtnHome" class="hidden sm:inline text-xs font-medium pr-1">Thème</span>
+                        </button>
+                        <button id="openNewEventModalBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-status-idea hover:bg-amber-400 text-[#0a1914] font-semibold text-sm shadow-lg transition-all active:scale-95">
+                            <i data-lucide="folder-plus" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span id="lblNewEventBtn">Nouvel événement</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-white/10 relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-muted-theme">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-status-idea"></i>
+                        <span><span id="lblAmbience">Ambiance</span> : <strong id="currentThemeNameLabel" class="text-white">Vert sapin</strong></span>
+                    </div>
+                    <div id="inlineThemeSwatches" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+            </header>
+
+            <section>
+                <div id="eventsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+                <div id="emptyEventsState" class="hidden card-glass rounded-3xl p-10 text-center">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl surface-elevated flex items-center justify-center text-status-idea">
+                        <i data-lucide="folder-open" class="w-7 h-7"></i>
+                    </div>
+                    <h3 id="lblEmptyEventsTitle" class="font-serif text-xl font-semibold text-white mb-1">Aucun dossier d'événement</h3>
+                    <p id="lblEmptyEventsDesc" class="text-sm text-muted-theme mb-5">Créez votre premier dossier pour commencer à suivre vos cadeaux.</p>
+                    <button id="emptyNewEventBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-status-idea text-[#0a1914] font-semibold text-sm hover:bg-amber-400 transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span id="lblEmptyNewEventBtn">Créer un événement</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: EVENT DETAIL -->
+        <div id="eventView" class="hidden">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <button id="backToHomeBtn" class="surface-elevated inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-white/90 border border-white/10 transition-all active:scale-95">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span id="lblBackToEvents">Retour aux événements</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <select id="langSelectEvent" aria-label="Language"
+                        class="surface-elevated px-3 py-2 rounded-full text-xs font-medium text-white/90 border border-white/10 focus:outline-none cursor-pointer max-w-[160px]">
+                    </select>
+                    <button id="openThemeModalEventBtn" title="Changer le thème" class="surface-elevated inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium text-white/90 border border-white/10 transition-all active:scale-95">
+                        <i data-lucide="palette" class="w-4 h-4 text-status-idea"></i>
+                        <span id="lblThemeBtnEvent" class="hidden sm:inline">Thème</span>
+                    </button>
+                </div>
+            </div>
+
+            <header class="card-glass rounded-3xl p-5 sm:p-7 mb-5 relative overflow-hidden">
+                <div class="glow-orb absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-wrap items-start justify-between gap-4 relative z-10">
+                    <div class="flex-1 min-w-[220px]">
+                        <div class="flex items-center gap-2.5">
+                            <span id="eventThemeDot" class="w-3 h-3 rounded-full shrink-0 border border-white/30"></span>
+                            <h1 id="eventTitle" class="font-serif text-3xl sm:text-4xl font-bold text-white tracking-tight"></h1>
+                            <button id="editEventSettingsBtn" title="Modifier l'événement" class="surface-elevated p-2 rounded-full text-white/75 hover:text-white transition-colors">
+                                <i data-lucide="settings-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="eventSubtitle" class="text-muted-theme text-sm mt-1.5 leading-relaxed"></p>
+                    </div>
+                    <button id="openAddGiftModalBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-status-idea hover:bg-amber-400 text-[#0a1914] font-semibold text-sm shadow-lg transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span id="lblAddGiftBtn">Ajouter un cadeau</span>
+                    </button>
+                </div>
+                <div class="mt-6 pt-5 border-t border-white/10 relative z-10">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span id="globalCountText" class="font-semibold text-white text-base">0 / 0</span>
+                            <span class="text-white/30">·</span>
+                            <span id="wrappedCountText" class="text-status-wrapped font-medium">0</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-white/85">
+                            <span><span id="lblSpent">Dépensé</span> : <strong id="budgetSpentText" class="text-white">0 €</strong></span>
+                            <span class="text-white/30">/</span>
+                            <span><span id="lblEstimated">Estimé</span> : <strong id="budgetEstimatedText" class="text-white">0 €</strong></span>
+                            <span id="budgetTargetWrap" class="hidden sm:inline text-xs px-2.5 py-0.5 rounded-full surface-elevated text-white/85">
+                                <span id="lblTarget">Objectif</span> : <span id="budgetTargetText">0 €</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-3.5 h-3 w-full bg-black/40 rounded-full overflow-hidden border border-white/5 p-0.5">
+                        <div id="overallProgressBar" class="h-full rounded-full bg-gradient-to-r from-status-idea via-amber-300 to-emerald-400 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div id="segBarWrap" class="mt-3 flex h-2 w-full rounded-full overflow-hidden bg-black/35 gap-0.5">
+                        <div id="segFind" class="h-full bg-status-find transition-all duration-500" style="width: 0%"></div>
+                        <div id="segIdea" class="h-full bg-status-idea transition-all duration-500" style="width: 0%"></div>
+                        <div id="segBought" class="h-full bg-status-bought transition-all duration-500" style="width: 0%"></div>
+                        <div id="segWrapped" class="h-full bg-status-wrapped transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+                <button data-status-card="find" class="summary-card card-glass rounded-2xl p-4 text-left border-t-4 border-t-status-find hover:-translate-y-0.5 focus:outline-none">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-status-find">
+                            <span class="w-2.5 h-2.5 rounded-full bg-status-find"></span>
+                            <span id="lblCardFind">À trouver</span>
+                        </span>
+                    </div>
+                    <div id="countFind" class="font-serif text-3xl font-bold text-status-find mb-1.5">0</div>
+                    <p id="namesFind" class="text-xs text-muted-theme line-clamp-2 min-h-[2rem] leading-relaxed">—</p>
+                </button>
+                <button data-status-card="idea" class="summary-card card-glass rounded-2xl p-4 text-left border-t-4 border-t-status-idea hover:-translate-y-0.5 focus:outline-none">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-status-idea">
+                            <span class="w-2.5 h-2.5 rounded-full bg-status-idea"></span>
+                            <span id="lblCardIdea">Idée</span>
+                        </span>
+                    </div>
+                    <div id="countIdea" class="font-serif text-3xl font-bold text-status-idea mb-1.5">0</div>
+                    <p id="namesIdea" class="text-xs text-muted-theme line-clamp-2 min-h-[2rem] leading-relaxed">—</p>
+                </button>
+                <button data-status-card="bought" class="summary-card card-glass rounded-2xl p-4 text-left border-t-4 border-t-status-bought hover:-translate-y-0.5 focus:outline-none">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-status-bought">
+                            <span class="w-2.5 h-2.5 rounded-full bg-status-bought"></span>
+                            <span id="lblCardBought">Acheté</span>
+                        </span>
+                    </div>
+                    <div id="countBought" class="font-serif text-3xl font-bold text-status-bought mb-1.5">0</div>
+                    <p id="namesBought" class="text-xs text-muted-theme line-clamp-2 min-h-[2rem] leading-relaxed">—</p>
+                </button>
+                <button data-status-card="wrapped" class="summary-card card-glass rounded-2xl p-4 text-left border-t-4 border-t-status-wrapped hover:-translate-y-0.5 focus:outline-none">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-status-wrapped">
+                            <span class="w-2.5 h-2.5 rounded-full bg-status-wrapped"></span>
+                            <span id="lblCardWrapped">Emballé</span>
+                        </span>
+                    </div>
+                    <div id="countWrapped" class="font-serif text-3xl font-bold text-status-wrapped mb-1.5">0</div>
+                    <p id="namesWrapped" class="text-xs text-muted-theme line-clamp-2 min-h-[2rem] leading-relaxed">—</p>
+                </button>
+            </section>
+
+            <section class="flex flex-col gap-3 mb-5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button data-filter-status="all" id="btnFilterAll" class="filter-status-btn chip-active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Tous</button>
+                    <button data-filter-status="find" id="btnFilterFind" class="filter-status-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">À trouver</button>
+                    <button data-filter-status="idea" id="btnFilterIdea" class="filter-status-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Idée</button>
+                    <button data-filter-status="bought" id="btnFilterBought" class="filter-status-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Acheté</button>
+                    <button data-filter-status="wrapped" id="btnFilterWrapped" class="filter-status-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Emballé</button>
+                    <div class="w-px h-5 bg-white/15 mx-1 hidden sm:block"></div>
+                    <button data-filter-owner="Moi" id="btnOwnerMe" class="filter-owner-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Moi</button>
+                    <button data-filter-owner="Conjoint(e)" id="btnOwnerPartner" class="filter-owner-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Conjoint(e)</button>
+                    <button data-filter-owner="Commun" id="btnOwnerShared" class="filter-owner-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 surface-elevated text-white/90 transition-colors">Commun</button>
+                    <button id="toggleCollapseAllBtn" class="ml-auto px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/25 hover:bg-black/40 text-white/85 transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
+                        <span id="toggleCollapseAllLabel">Tout replier</span>
+                    </button>
+                </div>
+                <div class="relative max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="giftSearchInput" type="text" placeholder="Rechercher un prénom ou un cadeau..."
+                        class="surface-input w-full pl-10 pr-4 py-2 rounded-full text-xs sm:text-sm placeholder-white/40">
+                </div>
+            </section>
+
+            <main id="giftsListContainer" class="space-y-4"></main>
+            <div id="emptyGiftsState" class="hidden card-glass rounded-3xl p-10 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl surface-elevated flex items-center justify-center text-status-idea">
+                    <i data-lucide="gift" class="w-7 h-7"></i>
+                </div>
+                <h3 id="lblEmptyGiftsTitle" class="font-serif text-xl font-semibold text-white mb-1">Aucun cadeau affiché</h3>
+                <p id="lblEmptyGiftsDesc" class="text-sm text-muted-theme mb-5">Essayez de modifier vos filtres ou ajoutez une nouvelle idée de cadeau.</p>
+                <button id="emptyAddGiftBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-status-idea text-[#0a1914] font-semibold text-sm hover:bg-amber-400 transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span id="lblEmptyAddGiftBtn">Ajouter un cadeau</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="themeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="lblThemeModalTitle" class="font-serif text-2xl font-bold text-white">Couleur de fond</h2>
+                    <p id="lblThemeModalDesc" class="text-xs text-muted-theme mt-0.5">Choisissez votre nuance sombre préférée parmi 10 thèmes.</p>
+                </div>
+                <button id="closeThemeModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="themeModalGrid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <div id="eventModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="eventModalTitle" class="font-serif text-2xl font-bold text-white">Nouvel événement</h2>
+                <button id="closeEventModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="eventForm" class="space-y-4">
+                <input type="hidden" id="eventFormId">
+                <div>
+                    <label id="lblEventName" for="eventFormName" class="block text-xs font-medium text-white/80 mb-1.5">Nom du dossier *</label>
+                    <input id="eventFormName" type="text" required placeholder="Ex: Noël 2026, Anniversaires..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblEventDesc" for="eventFormDesc" class="block text-xs font-medium text-white/80 mb-1.5">Description ou date (optionnel)</label>
+                    <input id="eventFormDesc" type="text" placeholder="Ex: Décembre 2026" class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblEventBudget" for="eventFormBudget" class="block text-xs font-medium text-white/80 mb-1.5">Budget cible (€)</label>
+                    <input id="eventFormBudget" type="number" step="1" min="0" placeholder="500" class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblEventColor" class="block text-xs font-medium text-white/80 mb-2">Couleur du dossier</label>
+                    <div id="eventFormColorSwatches" class="flex flex-wrap gap-2.5"></div>
+                    <input type="hidden" id="eventFormColor" value="forest">
+                </div>
+                <div class="flex items-center justify-between pt-3">
+                    <button type="button" id="deleteEventFromModalBtn" class="hidden text-xs font-medium text-status-wrapped hover:underline inline-flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span id="lblDeleteFolderBtn">Supprimer ce dossier</span>
+                    </button>
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button type="button" id="cancelEventModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                        <button type="submit" id="saveEventBtn" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="giftModalTitle" class="font-serif text-2xl font-bold text-white">Ajouter un cadeau</h2>
+                <button id="closeGiftModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="giftForm" class="space-y-4">
+                <input type="hidden" id="giftId">
+                <div>
+                    <label id="lblGiftRecipient" for="giftRecipient" class="block text-xs font-medium text-white/80 mb-1.5">Destinataire (prénom) *</label>
+                    <input id="giftRecipient" type="text" required placeholder="Ex: Camille, Julien..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblGiftTitle" for="giftTitle" class="block text-xs font-medium text-white/80 mb-1.5">Idée de cadeau / description *</label>
+                    <input id="giftTitle" type="text" required placeholder="Ex: Roman graphique, Pull en laine..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="lblGiftStatus" for="giftStatus" class="block text-xs font-medium text-white/80 mb-1.5">Statut</label>
+                        <select id="giftStatus" class="surface-input w-full px-3.5 py-2.5 rounded-xl">
+                            <option class="bg-[#111]" value="find">À trouver</option>
+                            <option class="bg-[#111]" value="idea" selected>Idée</option>
+                            <option class="bg-[#111]" value="bought">Acheté</option>
+                            <option class="bg-[#111]" value="wrapped">Emballé</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="lblGiftOwner" for="giftOwner" class="block text-xs font-medium text-white/80 mb-1.5">Responsable</label>
+                        <select id="giftOwner" class="surface-input w-full px-3.5 py-2.5 rounded-xl">
+                            <option class="bg-[#111]" value="Moi">Moi</option>
+                            <option class="bg-[#111]" value="Conjoint(e)">Conjoint(e)</option>
+                            <option class="bg-[#111]" value="Commun" selected>Commun</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label id="lblGiftPrice" for="giftPrice" class="block text-xs font-medium text-white/80 mb-1.5">Prix estimé / réel (€)</label>
+                    <input id="giftPrice" type="number" step="0.01" min="0" placeholder="0" class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblGiftLink" for="giftLink" class="block text-xs font-medium text-white/80 mb-1.5">Lien / Boutique (optionnel)</label>
+                    <input id="giftLink" type="text" placeholder="https://..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblGiftNotes" for="giftNotes" class="block text-xs font-medium text-white/80 mb-1.5">Notes (optionnel)</label>
+                    <textarea id="giftNotes" rows="2" placeholder="Taille, couleur, préférence..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30 resize-none"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" id="cancelGiftModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                    <button type="submit" id="saveGiftBtn" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="card-glass w-full max-w-sm rounded-3xl p-6 border border-white/15 text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-status-wrapped/15 text-status-wrapped flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 id="deleteModalTitle" class="font-serif text-xl font-bold text-white mb-2">Confirmer la suppression</h3>
+            <p id="deleteModalText" class="text-sm text-muted-theme mb-6">Cette action est définitive.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="cancelDeleteBtn" class="surface-elevated px-5 py-2 rounded-full text-sm font-medium text-white/90">Annuler</button>
+                <button id="confirmDeleteBtn" class="px-5 py-2 rounded-full text-sm font-semibold bg-status-wrapped hover:bg-rose-500 text-white">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="surface-elevated px-4 py-2.5 rounded-full border border-white/15 text-white text-xs font-medium shadow-2xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Enregistré</span>
+        </div>
+    </div>
+
+    <script>
+        const LANG_OPTIONS = [
+            { code: 'bg', label: '🇧🇬 Български (BG)' },
+            { code: 'cs', label: '🇨🇿 Čeština (CS)' },
+            { code: 'da', label: '🇩🇰 Dansk (DA)' },
+            { code: 'de', label: '🇩🇪 Deutsch (DE)' },
+            { code: 'el', label: '🇬🇷 Ελληνικά (EL)' },
+            { code: 'en', label: '🇬🇧 English (EN)' },
+            { code: 'es', label: '🇪🇸 Español (ES)' },
+            { code: 'et', label: '🇪🇪 Eesti (ET)' },
+            { code: 'fi', label: '🇫🇮 Suomi (FI)' },
+            { code: 'fr', label: '🇫🇷 Français (FR)' },
+            { code: 'ga', label: '🇮🇪 Gaeilge (GA)' },
+            { code: 'hr', label: '🇭🇷 Hrvatski (HR)' },
+            { code: 'hu', label: '🇭🇺 Magyar (HU)' },
+            { code: 'it', label: '🇮🇹 Italiano (IT)' },
+            { code: 'ja', label: '🇯🇵 日本語 (JA)' },
+            { code: 'lt', label: '🇱🇹 Lietuvių (LT)' },
+            { code: 'lv', label: '🇱🇻 Latviešu (LV)' },
+            { code: 'mt', label: '🇲🇹 Malti (MT)' },
+            { code: 'nl', label: '🇳🇱 Nederlands (NL)' },
+            { code: 'pl', label: '🇵🇱 Polski (PL)' },
+            { code: 'pt', label: '🇵🇹 Português (PT)' },
+            { code: 'ro', label: '🇷🇴 Română (RO)' },
+            { code: 'ru', label: '🇷🇺 Русский (RU)' },
+            { code: 'sk', label: '🇸🇰 Slovenčina (SK)' },
+            { code: 'sl', label: '🇸🇮 Slovenščina (SL)' },
+            { code: 'sv', label: '🇸🇪 Svenska (SV)' },
+            { code: 'zh', label: '🇨🇳 中文 (ZH)' },
+        ];
+
+        const T = {
+            fr: {
+                pageTitle:"Mes Cadeaux - Suivi & Dossiers d'événements", locale:'fr-FR', dashboard:'Tableau de bord', homeTitle:'Mes Événements',
+                homeSubtitle:'Organisez vos idées et achats de cadeaux par dossier. Chaque modification est sauvegardée automatiquement sur cet appareil.',
+                theme:'Thème', newEvent:'Nouvel événement', ambience:'Ambiance', emptyEventsTitle:"Aucun dossier d'événement",
+                emptyEventsDesc:'Créez votre premier dossier pour commencer à suivre vos cadeaux.', createEvent:'Créer un événement',
+                backToEvents:'Retour aux événements', addGift:'Ajouter un cadeau', defaultEventSubtitle:'Suivi des idées, achats et emballages.',
+                defaultFolderDesc:'Dossier de cadeaux', spent:'Dépensé', estimated:'Estimé', target:'Objectif',
+                statusFind:'À trouver', statusIdea:'Idée', statusBought:'Acheté', statusWrapped:'Emballé', filterAll:'Tous',
+                ownerMe:'Moi', ownerPartner:'Conjoint(e)', ownerShared:'Commun', collapseAll:'Tout replier', expandAll:'Tout déplier',
+                searchPlaceholder:'Rechercher un prénom ou un cadeau...', emptyGiftsTitle:'Aucun cadeau affiché',
+                emptyGiftsDesc:'Essayez de modifier vos filtres ou ajoutez une nouvelle idée de cadeau.', noName:'Sans nom', noNamesYet:'Aucun prénom',
+                themeModalTitle:'Couleur de fond', themeModalDesc:'Choisissez votre nuance sombre préférée parmi 10 thèmes.',
+                active:'Actif', apply:'Appliquer', editFolderTitle:'Modifier le dossier', newEventTitle:'Nouvel événement',
+                folderNameLabel:'Nom du dossier *', folderNamePlaceholder:'Ex: Noël 2026, Anniversaires...', folderDescLabel:'Description ou date (optionnel)',
+                folderDescPlaceholder:'Ex: Décembre 2026', folderBudgetLabel:'Budget cible (€)', folderColorLabel:'Couleur du dossier',
+                deleteFolder:'Supprimer ce dossier', cancel:'Annuler', save:'Enregistrer', delete:'Supprimer',
+                editGiftTitle:'Modifier le cadeau', addGiftTitle:'Ajouter un cadeau', recipientLabel:'Destinataire (prénom) *',
+                recipientPlaceholder:'Ex: Camille, Julien...', giftTitleLabel:'Idée de cadeau / description *',
+                giftTitlePlaceholder:'Ex: Roman graphique, Pull en laine...', statusLabel:'Statut', ownerLabel:'Responsable',
+                priceLabel:'Prix estimé / réel (€)', linkLabel:'Lien / Boutique (optionnel)', notesLabel:'Notes (optionnel)',
+                notesPlaceholder:'Taille, couleur, préférence...', viewLink:'Voir le lien', edit:'Modifier',
+                toastSaved:'Enregistré', toastStatusUpdated:'Statut mis à jour', toastFolderUpdated:'Dossier mis à jour',
+                toastFolderCreated:'Nouveau dossier créé', toastFolderDeleted:'Dossier supprimé', toastGiftUpdated:'Cadeau mis à jour',
+                toastGiftAdded:'Cadeau ajouté', toastGiftDeleted:'Cadeau supprimé',
+                deleteGiftConfirmTitle:'Supprimer ce cadeau ?', deleteGiftConfirmText:(t,r)=>`Supprimer « ${t} » pour ${r} ?`,
+                deleteFolderConfirmTitle:'Supprimer ce dossier ?', deleteFolderConfirmText:(n)=>`Le dossier « ${n} » et tous ses cadeaux seront supprimés.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} acheté${a>1?'s':''}`, globalBought:(a,tot)=>`${a} / ${tot} cadeau${tot>1?'x':''} acheté${a>1?'s':''}`,
+                wrappedCount:(n)=>`${n} emballé${n>1?'s':''}`, giftCount:(n)=>`${n} cadeau${n>1?'x':''}`,
+                themes:{forest:'Vert sapin',midnight:'Bleu nuit',burntOrange:'Orange brûlé',burgundy:'Bordeaux',plum:'Prune',terracotta:'Terre cuite',teal:'Bleu canard',espresso:'Chocolat',slate:'Ardoise',olive:'Olive foncé'}
+            },
+            en: {
+                pageTitle:'My Gifts - Tracker & Event Folders', locale:'en-US', dashboard:'Dashboard', homeTitle:'My Events',
+                homeSubtitle:'Organize your gift ideas and purchases by folder. Every change is automatically saved on this device.',
+                theme:'Theme', newEvent:'New event', ambience:'Theme', emptyEventsTitle:'No event folders yet',
+                emptyEventsDesc:'Create your first folder to start tracking gifts.', createEvent:'Create an event',
+                backToEvents:'Back to events', addGift:'Add gift', defaultEventSubtitle:'Track ideas, purchases and wrapping.',
+                defaultFolderDesc:'Gift folder', spent:'Spent', estimated:'Estimated', target:'Target',
+                statusFind:'To find', statusIdea:'Idea', statusBought:'Bought', statusWrapped:'Wrapped', filterAll:'All',
+                ownerMe:'Me', ownerPartner:'Partner', ownerShared:'Shared', collapseAll:'Collapse all', expandAll:'Expand all',
+                searchPlaceholder:'Search a name or gift...', emptyGiftsTitle:'No gifts displayed',
+                emptyGiftsDesc:'Try changing your filters or add a new gift idea.', noName:'Unnamed', noNamesYet:'No names yet',
+                themeModalTitle:'Background color', themeModalDesc:'Choose your favorite dark shade among 10 themes.',
+                active:'Active', apply:'Apply', editFolderTitle:'Edit folder', newEventTitle:'New event',
+                folderNameLabel:'Folder name *', folderNamePlaceholder:'E.g. Christmas 2026, Birthdays...', folderDescLabel:'Description or date (optional)',
+                folderDescPlaceholder:'E.g. December 2026', folderBudgetLabel:'Target budget (€)', folderColorLabel:'Folder color',
+                deleteFolder:'Delete this folder', cancel:'Cancel', save:'Save', delete:'Delete',
+                editGiftTitle:'Edit gift', addGiftTitle:'Add gift', recipientLabel:'Recipient (name) *',
+                recipientPlaceholder:'E.g. Emma, Liam...', giftTitleLabel:'Gift idea / description *',
+                giftTitlePlaceholder:'E.g. Graphic novel, Wool sweater...', statusLabel:'Status', ownerLabel:'Owner',
+                priceLabel:'Estimated / actual price (€)', linkLabel:'Link / Shop (optional)', notesLabel:'Notes (optional)',
+                notesPlaceholder:'Size, color, preference...', viewLink:'View link', edit:'Edit',
+                toastSaved:'Saved', toastStatusUpdated:'Status updated', toastFolderUpdated:'Folder updated',
+                toastFolderCreated:'New folder created', toastFolderDeleted:'Folder deleted', toastGiftUpdated:'Gift updated',
+                toastGiftAdded:'Gift added', toastGiftDeleted:'Gift deleted',
+                deleteGiftConfirmTitle:'Delete this gift?', deleteGiftConfirmText:(t,r)=>`Delete "${t}" for ${r}?`,
+                deleteFolderConfirmTitle:'Delete this folder?', deleteFolderConfirmText:(n)=>`Folder "${n}" and all its gifts will be deleted.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} bought`, globalBought:(a,tot)=>`${a} / ${tot} gift${tot!==1?'s':''} bought`,
+                wrappedCount:(n)=>`${n} wrapped`, giftCount:(n)=>`${n} gift${n!==1?'s':''}`,
+                themes:{forest:'Pine green',midnight:'Midnight blue',burntOrange:'Burnt orange',burgundy:'Burgundy',plum:'Plum',terracotta:'Terracotta',teal:'Teal',espresso:'Espresso',slate:'Slate',olive:'Dark olive'}
+            },
+            bg: {
+                pageTitle:'Моите подаръци', locale:'bg-BG', dashboard:'Табло', homeTitle:'Моите събития',
+                homeSubtitle:'Организирайте идеи и покупки на подаръци в папки. Промените се запазват автоматично.',
+                theme:'Тема', newEvent:'Ново събитие', ambience:'Атмосфера', emptyEventsTitle:'Няма папки',
+                emptyEventsDesc:'Създайте първата си папка за подаръци.', createEvent:'Създай събитие',
+                backToEvents:'Към събитията', addGift:'Добави подарък', defaultEventSubtitle:'Идеи, покупки и опаковане.',
+                defaultFolderDesc:'Папка с подаръци', spent:'Похарчено', estimated:'Оценка', target:'Бюджет',
+                statusFind:'За намиране', statusIdea:'Идея', statusBought:'Купено', statusWrapped:'Опаковано', filterAll:'Всички',
+                ownerMe:'Аз', ownerPartner:'Партньор', ownerShared:'Общо', collapseAll:'Свий всички', expandAll:'Разгъни всички',
+                searchPlaceholder:'Търси име или подарък...', emptyGiftsTitle:'Няма подаръци',
+                emptyGiftsDesc:'Променете филтрите или добавете идея.', noName:'Без име', noNamesYet:'Няма имена',
+                themeModalTitle:'Цвят на фона', themeModalDesc:'Изберете тъмна тема от 10 варианта.',
+                active:'Активна', apply:'Приложи', editFolderTitle:'Редактирай папка', newEventTitle:'Ново събитие',
+                folderNameLabel:'Име на папката *', folderNamePlaceholder:'Напр.: Коледа 2026...', folderDescLabel:'Описание (по избор)',
+                folderDescPlaceholder:'Декември 2026', folderBudgetLabel:'Целеви бюджет (€)', folderColorLabel:'Цвят',
+                deleteFolder:'Изтрий папката', cancel:'Отказ', save:'Запази', delete:'Изтрий',
+                editGiftTitle:'Редактирай подарък', addGiftTitle:'Добави подарък', recipientLabel:'Получател *',
+                recipientPlaceholder:'Напр.: Анна...', giftTitleLabel:'Идея / описание *', giftTitlePlaceholder:'Книга, пуловер...',
+                statusLabel:'Статус', ownerLabel:'Отговорник', priceLabel:'Цена (€)', linkLabel:'Линк (по избор)', notesLabel:'Бележки',
+                notesPlaceholder:'Размер, цвят...', viewLink:'Виж линка', edit:'Редактирай',
+                toastSaved:'Запазено', toastStatusUpdated:'Статусът е обновен', toastFolderUpdated:'Папката е обновена',
+                toastFolderCreated:'Папката е създадена', toastFolderDeleted:'Папката е изтрита', toastGiftUpdated:'Подаръкът е обновен',
+                toastGiftAdded:'Подаръкът е добавен', toastGiftDeleted:'Подаръкът е изтрит',
+                deleteGiftConfirmTitle:'Изтриване на подарък?', deleteGiftConfirmText:(t,r)=>`Изтриване на „${t}“ за ${r}?`,
+                deleteFolderConfirmTitle:'Изтриване на папка?', deleteFolderConfirmText:(n)=>`Папката „${n}“ и подаръците ще бъдат изтрити.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} купени`, globalBought:(a,tot)=>`Купени: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Опаковани: ${n}`, giftCount:(n)=>`Подаръци: ${n}`,
+                themes:{forest:'Борово зелено',midnight:'Нощно синьо',burntOrange:'Тъмно оранжево',burgundy:'Бордо',plum:'Слива',terracotta:'Теракота',teal:'Петрол',espresso:'Шоколад',slate:'Шисти',olive:'Тъмна маслина'}
+            },
+            cs: {
+                pageTitle:'Moje dárky', locale:'cs-CZ', dashboard:'Přehled', homeTitle:'Moje události',
+                homeSubtitle:'Organizujte nápady a nákupy dárků do složek. Vše se ukládá automaticky.',
+                theme:'Motiv', newEvent:'Nová událost', ambience:'Vzhled', emptyEventsTitle:'Žádné složky',
+                emptyEventsDesc:'Vytvořte první složku pro sledování dárků.', createEvent:'Vytvořit událost',
+                backToEvents:'Zpět na události', addGift:'Přidat dárek', defaultEventSubtitle:'Nápady, nákupy a balení.',
+                defaultFolderDesc:'Složka dárků', spent:'Utraceno', estimated:'Odhad', target:'Cíl',
+                statusFind:'Najít', statusIdea:'Nápad', statusBought:'Koupeno', statusWrapped:'Zabaleno', filterAll:'Vše',
+                ownerMe:'Já', ownerPartner:'Partner', ownerShared:'Společné', collapseAll:'Sbalit vše', expandAll:'Rozbalit vše',
+                searchPlaceholder:'Hledat jméno nebo dárek...', emptyGiftsTitle:'Žádné dárky',
+                emptyGiftsDesc:'Upravte filtry nebo přidejte nový dárek.', noName:'Bez jména', noNamesYet:'Žádná jména',
+                themeModalTitle:'Barva pozadí', themeModalDesc:'Vyberte tmavý motiv z 10 možností.',
+                active:'Aktivní', apply:'Použít', editFolderTitle:'Upravit složku', newEventTitle:'Nová událost',
+                folderNameLabel:'Název složky *', folderNamePlaceholder:'Např.: Vánoce 2026...', folderDescLabel:'Popis (volitelné)',
+                folderDescPlaceholder:'Prosinec 2026', folderBudgetLabel:'Rozpočet (€)', folderColorLabel:'Barva',
+                deleteFolder:'Smazat složku', cancel:'Zrušit', save:'Uložit', delete:'Smazat',
+                editGiftTitle:'Upravit dárek', addGiftTitle:'Přidat dárek', recipientLabel:'Obdarovaný *',
+                recipientPlaceholder:'Např.: Jana...', giftTitleLabel:'Nápad / popis *', giftTitlePlaceholder:'Kniha, svetr...',
+                statusLabel:'Stav', ownerLabel:'Zodpovídá', priceLabel:'Cena (€)', linkLabel:'Odkaz (volitelné)', notesLabel:'Poznámky',
+                notesPlaceholder:'Velikost, barva...', viewLink:'Zobrazit odkaz', edit:'Upravit',
+                toastSaved:'Uloženo', toastStatusUpdated:'Stav aktualizován', toastFolderUpdated:'Složka aktualizována',
+                toastFolderCreated:'Složka vytvořena', toastFolderDeleted:'Složka smazána', toastGiftUpdated:'Dárek aktualizován',
+                toastGiftAdded:'Dárek přidán', toastGiftDeleted:'Dárek smazán',
+                deleteGiftConfirmTitle:'Smazat dárek?', deleteGiftConfirmText:(t,r)=>`Smazat „${t}“ pro ${r}?`,
+                deleteFolderConfirmTitle:'Smazat složku?', deleteFolderConfirmText:(n)=>`Složka „${n}“ bude smazána.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} koupeno`, globalBought:(a,tot)=>`Koupeno: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Zabaleno: ${n}`, giftCount:(n)=>`${n} ks`,
+                themes:{forest:'Jedlová zelená',midnight:'Půlnoční modrá',burntOrange:'Pálená oranžová',burgundy:'Bordó',plum:'Švestková',terracotta:'Terakota',teal:'Petrolejová',espresso:'Čokoláda',slate:'Břidlicová',olive:'Tmavě olivová'}
+            },
+            da: {
+                pageTitle:'Mine gaver', locale:'da-DK', dashboard:'Oversigt', homeTitle:'Mine begivenheder',
+                homeSubtitle:'Organisér gaveidéer og køb i mapper. Alle ændringer gemmes automatisk.',
+                theme:'Tema', newEvent:'Ny begivenhed', ambience:'Stemning', emptyEventsTitle:'Ingen mapper endnu',
+                emptyEventsDesc:'Opret din første mappe for at følge dine gaver.', createEvent:'Opret begivenhed',
+                backToEvents:'Tilbage til begivenheder', addGift:'Tilføj gave', defaultEventSubtitle:'Idéer, køb og indpakning.',
+                defaultFolderDesc:'Gavemappe', spent:'Brugt', estimated:'Anslået', target:'Mål',
+                statusFind:'Skal findes', statusIdea:'Idé', statusBought:'Købt', statusWrapped:'Pakket ind', filterAll:'Alle',
+                ownerMe:'Mig', ownerPartner:'Partner', ownerShared:'Fælles', collapseAll:'Skjul alle', expandAll:'Vis alle',
+                searchPlaceholder:'Søg navn eller gave...', emptyGiftsTitle:'Ingen gaver vist',
+                emptyGiftsDesc:'Ændr filtrene eller tilføj en gave.', noName:'Uden navn', noNamesYet:'Ingen navne',
+                themeModalTitle:'Baggrundsfarve', themeModalDesc:'Vælg mellem 10 mørke temaer.',
+                active:'Aktiv', apply:'Anvend', editFolderTitle:'Redigér mappe', newEventTitle:'Ny begivenhed',
+                folderNameLabel:'Mappenavn *', folderNamePlaceholder:'F.eks. Jul 2026...', folderDescLabel:'Beskrivelse (valgfri)',
+                folderDescPlaceholder:'December 2026', folderBudgetLabel:'Budget (€)', folderColorLabel:'Farve',
+                deleteFolder:'Slet mappe', cancel:'Annuller', save:'Gem', delete:'Slet',
+                editGiftTitle:'Redigér gave', addGiftTitle:'Tilføj gave', recipientLabel:'Modtager *',
+                recipientPlaceholder:'F.eks. Emma...', giftTitleLabel:'Gaveidé / beskrivelse *', giftTitlePlaceholder:'Bog, trøje...',
+                statusLabel:'Status', ownerLabel:'Ansvarlig', priceLabel:'Pris (€)', linkLabel:'Link (valgfri)', notesLabel:'Noter',
+                notesPlaceholder:'Størrelse, farve...', viewLink:'Se link', edit:'Redigér',
+                toastSaved:'Gemt', toastStatusUpdated:'Status opdateret', toastFolderUpdated:'Mappe opdateret',
+                toastFolderCreated:'Mappe oprettet', toastFolderDeleted:'Mappe slettet', toastGiftUpdated:'Gave opdateret',
+                toastGiftAdded:'Gave tilføjet', toastGiftDeleted:'Gave slettet',
+                deleteGiftConfirmTitle:'Slet denne gave?', deleteGiftConfirmText:(t,r)=>`Slet "${t}" til ${r}?`,
+                deleteFolderConfirmTitle:'Slet denne mappe?', deleteFolderConfirmText:(n)=>`Mappen "${n}" slettes.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} købt`, globalBought:(a,tot)=>`Købt: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Pakket ind: ${n}`, giftCount:(n)=>`${n} stk`,
+                themes:{forest:'Grangrøn',midnight:'Midnatsblå',burntOrange:'Brændt orange',burgundy:'Bordeaux',plum:'Blomme',terracotta:'Terrakotta',teal:'Petroleum',espresso:'Chokolade',slate:'Skifer',olive:'Mørk oliven'}
+            },
+            de: {
+                pageTitle:'Meine Geschenke', locale:'de-DE', dashboard:'Übersicht', homeTitle:'Meine Anlässe',
+                homeSubtitle:'Organisiere Geschenkideen und Einkäufe in Ordnern. Jede Änderung wird automatisch gespeichert.',
+                theme:'Design', newEvent:'Neuer Anlass', ambience:'Stimmung', emptyEventsTitle:'Noch keine Ordner',
+                emptyEventsDesc:'Erstelle deinen ersten Ordner für Geschenke.', createEvent:'Anlass erstellen',
+                backToEvents:'Zurück zu Anlässen', addGift:'Geschenk hinzufügen', defaultEventSubtitle:'Ideen, Einkäufe und Verpackung.',
+                defaultFolderDesc:'Geschenkordner', spent:'Ausgegeben', estimated:'Geschätzt', target:'Ziel',
+                statusFind:'Zu finden', statusIdea:'Idee', statusBought:'Gekauft', statusWrapped:'Verpackt', filterAll:'Alle',
+                ownerMe:'Ich', ownerPartner:'Partner', ownerShared:'Gemeinsam', collapseAll:'Alle einklappen', expandAll:'Alle ausklappen',
+                searchPlaceholder:'Name oder Geschenk suchen...', emptyGiftsTitle:'Keine Geschenke',
+                emptyGiftsDesc:'Ändere die Filter oder füge eine Idee hinzu.', noName:'Ohne Namen', noNamesYet:'Keine Namen',
+                themeModalTitle:'Hintergrundfarbe', themeModalDesc:'Wähle aus 10 dunklen Designs.',
+                active:'Aktiv', apply:'Anwenden', editFolderTitle:'Ordner bearbeiten', newEventTitle:'Neuer Anlass',
+                folderNameLabel:'Ordnername *', folderNamePlaceholder:'Z.B. Weihnachten 2026...', folderDescLabel:'Beschreibung (optional)',
+                folderDescPlaceholder:'Dezember 2026', folderBudgetLabel:'Zielbudget (€)', folderColorLabel:'Farbe',
+                deleteFolder:'Ordner löschen', cancel:'Abbrechen', save:'Speichern', delete:'Löschen',
+                editGiftTitle:'Geschenk bearbeiten', addGiftTitle:'Geschenk hinzufügen', recipientLabel:'Empfänger *',
+                recipientPlaceholder:'Z.B. Anna...', giftTitleLabel:'Geschenkidee / Beschreibung *', giftTitlePlaceholder:'Buch, Pullover...',
+                statusLabel:'Status', ownerLabel:'Zuständig', priceLabel:'Preis (€)', linkLabel:'Link (optional)', notesLabel:'Notizen',
+                notesPlaceholder:'Größe, Farbe...', viewLink:'Link öffnen', edit:'Bearbeiten',
+                toastSaved:'Gespeichert', toastStatusUpdated:'Status aktualisiert', toastFolderUpdated:'Ordner aktualisiert',
+                toastFolderCreated:'Ordner erstellt', toastFolderDeleted:'Ordner gelöscht', toastGiftUpdated:'Geschenk aktualisiert',
+                toastGiftAdded:'Geschenk hinzugefügt', toastGiftDeleted:'Geschenk gelöscht',
+                deleteGiftConfirmTitle:'Geschenk löschen?', deleteGiftConfirmText:(t,r)=>`„${t}“ für ${r} löschen?`,
+                deleteFolderConfirmTitle:'Ordner löschen?', deleteFolderConfirmText:(n)=>`Ordner „${n}“ wird gelöscht.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} gekauft`, globalBought:(a,tot)=>`Gekauft: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Verpackt: ${n}`, giftCount:(n)=>`${n} Geschenk${n!==1?'e':''}`,
+                themes:{forest:'Tannengrün',midnight:'Nachtblau',burntOrange:'Rostorange',burgundy:'Bordeaux',plum:'Pflaume',terracotta:'Terrakotta',teal:'Petrol',espresso:'Schokolade',slate:'Schiefer',olive:'Dunkeloliv'}
+            },
+            el: {
+                pageTitle:'Τα Δώρα Μου', locale:'el-GR', dashboard:'Πίνακας', homeTitle:'Οι Εκδηλώσεις Μου',
+                homeSubtitle:'Οργανώστε ιδέες και αγορές δώρων σε φακέλους. Όλες οι αλλαγές αποθηκεύονται αυτόματα.',
+                theme:'Θέμα', newEvent:'Νέα εκδήλωση', ambience:'Ατμόσφαιρα', emptyEventsTitle:'Δεν υπάρχουν φάκελοι',
+                emptyEventsDesc:'Δημιουργήστε τον πρώτο σας φάκελο δώρων.', createEvent:'Δημιουργία',
+                backToEvents:'Πίσω στις εκδηλώσεις', addGift:'Προσθήκη δώρου', defaultEventSubtitle:'Ιδέες, αγορές και περιτύλιγμα.',
+                defaultFolderDesc:'Φάκελος δώρων', spent:'Ξοδεύτηκαν', estimated:'Εκτίμηση', target:'Στόχος',
+                statusFind:'Προς εύρεση', statusIdea:'Ιδέα', statusBought:'Αγοράστηκε', statusWrapped:'Τυλίχτηκε', filterAll:'Όλα',
+                ownerMe:'Εγώ', ownerPartner:'Σύντροφος', ownerShared:'Κοινό', collapseAll:'Σύμπτυξη όλων', expandAll:'Ανάπτυξη όλων',
+                searchPlaceholder:'Αναζήτηση ονόματος ή δώρου...', emptyGiftsTitle:'Δεν υπάρχουν δώρα',
+                emptyGiftsDesc:'Αλλάξτε φίλτρα ή προσθέστε ένα δώρο.', noName:'Χωρίς όνομα', noNamesYet:'Κανένα όνομα',
+                themeModalTitle:'Χρώμα φόντου', themeModalDesc:'Επιλέξτε από 10 σκούρα θέματα.',
+                active:'Ενεργό', apply:'Εφαρμογή', editFolderTitle:'Επεξεργασία φακέλου', newEventTitle:'Νέα εκδήλωση',
+                folderNameLabel:'Όνομα φακέλου *', folderNamePlaceholder:'Π.χ. Χριστούγεννα 2026...', folderDescLabel:'Περιγραφή (προαιρετικό)',
+                folderDescPlaceholder:'Δεκέμβριος 2026', folderBudgetLabel:'Προϋπολογισμός (€)', folderColorLabel:'Χρώμα',
+                deleteFolder:'Διαγραφή φακέλου', cancel:'Ακύρωση', save:'Αποθήκευση', delete:'Διαγραφή',
+                editGiftTitle:'Επεξεργασία δώρου', addGiftTitle:'Προσθήκη δώρου', recipientLabel:'Παραλήπτης *',
+                recipientPlaceholder:'Π.χ. Μαρία...', giftTitleLabel:'Ιδέα / περιγραφή *', giftTitlePlaceholder:'Βιβλίο, πουλόβερ...',
+                statusLabel:'Κατάσταση', ownerLabel:'Υπεύθυνος', priceLabel:'Τιμή (€)', linkLabel:'Σύνδεσμος (προαιρετικό)', notesLabel:'Σημειώσεις',
+                notesPlaceholder:'Μέγεθος, χρώμα...', viewLink:'Προβολή', edit:'Επεξεργασία',
+                toastSaved:'Αποθηκεύτηκε', toastStatusUpdated:'Η κατάσταση ενημερώθηκε', toastFolderUpdated:'Ο φάκελος ενημερώθηκε',
+                toastFolderCreated:'Ο φάκελος δημιουργήθηκε', toastFolderDeleted:'Ο φάκελος διαγράφηκε', toastGiftUpdated:'Το δώρο ενημερώθηκε',
+                toastGiftAdded:'Το δώρο προστέθηκε', toastGiftDeleted:'Το δώρο διαγράφηκε',
+                deleteGiftConfirmTitle:'Διαγραφή δώρου;', deleteGiftConfirmText:(t,r)=>`Διαγραφή «${t}» για ${r};`,
+                deleteFolderConfirmTitle:'Διαγραφή φακέλου;', deleteFolderConfirmText:(n)=>`Ο φάκελος «${n}» θα διαγραφεί.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} αγοράστηκαν`, globalBought:(a,tot)=>`Αγοράστηκαν: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Τυλίχτηκαν: ${n}`, giftCount:(n)=>`Δώρα: ${n}`,
+                themes:{forest:'Πράσινο έλατο',midnight:'Μπλε της νύχτας',burntOrange:'Καμένο πορτοκαλί',burgundy:'Μπορντό',plum:'Δαμασκηνί',terracotta:'Τερακότα',teal:'Πετρόλ',espresso:'Σοκολάτα',slate:'Σχιστόλιθος',olive:'Σκούρο λαδί'}
+            },
+            es: {
+                pageTitle:'Mis Regalos', locale:'es-ES', dashboard:'Panel', homeTitle:'Mis Eventos',
+                homeSubtitle:'Organiza tus ideas y compras de regalos por carpeta. Cada cambio se guarda automáticamente.',
+                theme:'Tema', newEvent:'Nuevo evento', ambience:'Ambiente', emptyEventsTitle:'Sin carpetas de eventos',
+                emptyEventsDesc:'Crea tu primera carpeta para seguir tus regalos.', createEvent:'Crear evento',
+                backToEvents:'Volver a eventos', addGift:'Añadir regalo', defaultEventSubtitle:'Ideas, compras y envoltorios.',
+                defaultFolderDesc:'Carpeta de regalos', spent:'Gastado', estimated:'Estimado', target:'Objetivo',
+                statusFind:'Por buscar', statusIdea:'Idea', statusBought:'Comprado', statusWrapped:'Envuelto', filterAll:'Todos',
+                ownerMe:'Yo', ownerPartner:'Pareja', ownerShared:'Común', collapseAll:'Contraer todo', expandAll:'Expandir todo',
+                searchPlaceholder:'Buscar nombre o regalo...', emptyGiftsTitle:'Sin regalos visibles',
+                emptyGiftsDesc:'Cambia los filtros o añade una idea.', noName:'Sin nombre', noNamesYet:'Sin nombres',
+                themeModalTitle:'Color de fondo', themeModalDesc:'Elige tu tono oscuro entre 10 temas.',
+                active:'Activo', apply:'Aplicar', editFolderTitle:'Editar carpeta', newEventTitle:'Nuevo evento',
+                folderNameLabel:'Nombre *', folderNamePlaceholder:'Ej: Navidad 2026...', folderDescLabel:'Descripción (opcional)',
+                folderDescPlaceholder:'Diciembre 2026', folderBudgetLabel:'Presupuesto (€)', folderColorLabel:'Color',
+                deleteFolder:'Eliminar carpeta', cancel:'Cancelar', save:'Guardar', delete:'Eliminar',
+                editGiftTitle:'Editar regalo', addGiftTitle:'Añadir regalo', recipientLabel:'Destinatario *',
+                recipientPlaceholder:'Ej: Sofía...', giftTitleLabel:'Idea / descripción *', giftTitlePlaceholder:'Libro, jersey...',
+                statusLabel:'Estado', ownerLabel:'Responsable', priceLabel:'Precio (€)', linkLabel:'Enlace (opcional)', notesLabel:'Notas',
+                notesPlaceholder:'Talla, color...', viewLink:'Ver enlace', edit:'Editar',
+                toastSaved:'Guardado', toastStatusUpdated:'Estado actualizado', toastFolderUpdated:'Carpeta actualizada',
+                toastFolderCreated:'Carpeta creada', toastFolderDeleted:'Carpeta eliminada', toastGiftUpdated:'Regalo actualizado',
+                toastGiftAdded:'Regalo añadido', toastGiftDeleted:'Regalo eliminado',
+                deleteGiftConfirmTitle:'¿Eliminar regalo?', deleteGiftConfirmText:(t,r)=>`¿Eliminar «${t}» para ${r}?`,
+                deleteFolderConfirmTitle:'¿Eliminar carpeta?', deleteFolderConfirmText:(n)=>`Se eliminará la carpeta «${n}».`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} comprados`, globalBought:(a,tot)=>`Comprados: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Envueltos: ${n}`, giftCount:(n)=>`${n} regalo${n!==1?'s':''}`,
+                themes:{forest:'Verde abeto',midnight:'Azul noche',burntOrange:'Naranja quemado',burgundy:'Burdeos',plum:'Ciruela',terracotta:'Terracota',teal:'Verde azulado',espresso:'Chocolate',slate:'Pizarra',olive:'Oliva oscuro'}
+            },
+            et: {
+                pageTitle:'Minu kingitused', locale:'et-EE', dashboard:'Töölaud', homeTitle:'Minu sündmused',
+                homeSubtitle:'Korralda kingiideed ja ostud kaustadesse. Muudatused salvestatakse automaatselt.',
+                theme:'Teema', newEvent:'Uus sündmus', ambience:'Stiil', emptyEventsTitle:'Kaustad puuduvad',
+                emptyEventsDesc:'Loo esimene kaust kingituste jälgimiseks.', createEvent:'Loo sündmus',
+                backToEvents:'Tagasi', addGift:'Lisa kingitus', defaultEventSubtitle:'Ideed, ostud ja pakkimine.',
+                defaultFolderDesc:'Kingikaust', spent:'Kulutatud', estimated:'Hinnang', target:'Eelarve',
+                statusFind:'Leida', statusIdea:'Idee', statusBought:'Ostetud', statusWrapped:'Pakitud', filterAll:'Kõik',
+                ownerMe:'Mina', ownerPartner:'Partner', ownerShared:'Ühine', collapseAll:'Ahenda kõik', expandAll:'Laienda kõik',
+                searchPlaceholder:'Otsi nime või kingitust...', emptyGiftsTitle:'Kingitusi pole',
+                emptyGiftsDesc:'Muuda filtreid või lisa kingitus.', noName:'Nimeta', noNamesYet:'Nimesid pole',
+                themeModalTitle:'Taustavärv', themeModalDesc:'Vali 10 tumeda teema hulgast.',
+                active:'Aktiivne', apply:'Rakenda', editFolderTitle:'Muuda kausta', newEventTitle:'Uus sündmus',
+                folderNameLabel:'Kausta nimi *', folderNamePlaceholder:'Nt: Jõulud 2026...', folderDescLabel:'Kirjeldus (valikuline)',
+                folderDescPlaceholder:'Detsember 2026', folderBudgetLabel:'Eelarve (€)', folderColorLabel:'Värv',
+                deleteFolder:'Kustuta kaust', cancel:'Tühista', save:'Salvesta', delete:'Kustuta',
+                editGiftTitle:'Muuda kingitust', addGiftTitle:'Lisa kingitus', recipientLabel:'Saaja *',
+                recipientPlaceholder:'Nt: Mari...', giftTitleLabel:'Idee / kirjeldus *', giftTitlePlaceholder:'Raamat, kampsun...',
+                statusLabel:'Olek', ownerLabel:'Vastutaja', priceLabel:'Hind (€)', linkLabel:'Link (valikuline)', notesLabel:'Märkmed',
+                notesPlaceholder:'Suurus, värv...', viewLink:'Vaata linki', edit:'Muuda',
+                toastSaved:'Salvestatud', toastStatusUpdated:'Olek uuendatud', toastFolderUpdated:'Kaust uuendatud',
+                toastFolderCreated:'Kaust loodud', toastFolderDeleted:'Kaust kustutatud', toastGiftUpdated:'Kingitus uuendatud',
+                toastGiftAdded:'Kingitus lisatud', toastGiftDeleted:'Kingitus kustutatud',
+                deleteGiftConfirmTitle:'Kustuta kingitus?', deleteGiftConfirmText:(t,r)=>`Kustuta „${t}“ (${r})?`,
+                deleteFolderConfirmTitle:'Kustuta kaust?', deleteFolderConfirmText:(n)=>`Kaust „${n}“ kustutatakse.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} ostetud`, globalBought:(a,tot)=>`Ostetud: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Pakitud: ${n}`, giftCount:(n)=>`${n} tk`,
+                themes:{forest:'Männiroheline',midnight:'Kesköösinine',burntOrange:'Põlenud oranž',burgundy:'Burgundia',plum:'Ploom',terracotta:'Terrakota',teal:'Sinakasroheline',espresso:'Šokolaad',slate:'Kiltkivi',olive:'Tumeoliiv'}
+            },
+            fi: {
+                pageTitle:'Lahjani', locale:'fi-FI', dashboard:'Yleiskatsaus', homeTitle:'Tapahtumani',
+                homeSubtitle:'Järjestä lahjaideat ja ostokset kansioihin. Muutokset tallentuvat automaattisesti.',
+                theme:'Teema', newEvent:'Uusi tapahtuma', ambience:'Tunnelma', emptyEventsTitle:'Ei kansioita vielä',
+                emptyEventsDesc:'Luo ensimmäinen kansio lahjojen seurantaan.', createEvent:'Luo tapahtuma',
+                backToEvents:'Takaisin tapahtumiin', addGift:'Lisää lahja', defaultEventSubtitle:'Ideat, ostokset ja paketointi.',
+                defaultFolderDesc:'Lahjakansio', spent:'Käytetty', estimated:'Arvio', target:'Tavoite',
+                statusFind:'Etsittävä', statusIdea:'Idea', statusBought:'Ostettu', statusWrapped:'Paketoitu', filterAll:'Kaikki',
+                ownerMe:'Minä', ownerPartner:'Kumppani', ownerShared:'Yhteinen', collapseAll:'Supista kaikki', expandAll:'Laajenna kaikki',
+                searchPlaceholder:'Hae nimeä tai lahjaa...', emptyGiftsTitle:'Ei lahjoja',
+                emptyGiftsDesc:'Muuta suodattimia tai lisää lahja.', noName:'Nimetön', noNamesYet:'Ei nimiä',
+                themeModalTitle:'Taustaväri', themeModalDesc:'Valitse 10 tummasta teemasta.',
+                active:'Käytössä', apply:'Käytä', editFolderTitle:'Muokkaa kansiota', newEventTitle:'Uusi tapahtuma',
+                folderNameLabel:'Kansion nimi *', folderNamePlaceholder:'Esim. Joulu 2026...', folderDescLabel:'Kuvaus (valinnainen)',
+                folderDescPlaceholder:'Joulukuu 2026', folderBudgetLabel:'Budjetti (€)', folderColorLabel:'Väri',
+                deleteFolder:'Poista kansio', cancel:'Peruuta', save:'Tallenna', delete:'Poista',
+                editGiftTitle:'Muokkaa lahjaa', addGiftTitle:'Lisää lahja', recipientLabel:'Saaja *',
+                recipientPlaceholder:'Esim. Aino...', giftTitleLabel:'Idea / kuvaus *', giftTitlePlaceholder:'Kirja, villapaita...',
+                statusLabel:'Tila', ownerLabel:'Vastuuhenkilö', priceLabel:'Hinta (€)', linkLabel:'Linkki (valinnainen)', notesLabel:'Muistiinpanot',
+                notesPlaceholder:'Koko, väri...', viewLink:'Avaa linkki', edit:'Muokkaa',
+                toastSaved:'Tallennettu', toastStatusUpdated:'Tila päivitetty', toastFolderUpdated:'Kansio päivitetty',
+                toastFolderCreated:'Kansio luotu', toastFolderDeleted:'Kansio poistettu', toastGiftUpdated:'Lahja päivitetty',
+                toastGiftAdded:'Lahja lisätty', toastGiftDeleted:'Lahja poistettu',
+                deleteGiftConfirmTitle:'Poista lahja?', deleteGiftConfirmText:(t,r)=>`Poista „${t}“ (${r})?`,
+                deleteFolderConfirmTitle:'Poista kansio?', deleteFolderConfirmText:(n)=>`Kansio „${n}“ poistetaan.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} ostettu`, globalBought:(a,tot)=>`Ostettu: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Paketoitu: ${n}`, giftCount:(n)=>`${n} kpl`,
+                themes:{forest:'Männynvihreä',midnight:'Keskiyönsininen',burntOrange:'Poltettu oranssi',burgundy:'Viininpunainen',plum:'Luumu',terracotta:'Terrakotta',teal:'Petrooli',espresso:'Suklaa',slate:'Liuskekivi',olive:'Tumma oliivi'}
+            },
+            ga: {
+                pageTitle:'Mo Bhronntanais', locale:'ga-IE', dashboard:'Painéal', homeTitle:'Mo Imeachtaí',
+                homeSubtitle:'Eagraigh smaointe agus ceannacháin bronntanas i bhfillteáin. Sábháiltear go huathoibríoch.',
+                theme:'Téama', newEvent:'Imeacht nua', ambience:'Atmaisféar', emptyEventsTitle:'Níl fillteán ann fós',
+                emptyEventsDesc:'Cruthaigh do chéad fhillteán chun bronntanais a rianú.', createEvent:'Cruthaigh imeacht',
+                backToEvents:'Ar ais', addGift:'Cuir bronntanas leis', defaultEventSubtitle:'Smaointe, ceannacháin & pacáil.',
+                defaultFolderDesc:'Fillteán bronntanas', spent:'Caite', estimated:'Measta', target:'Sprioc',
+                statusFind:'Le fáil', statusIdea:'Smaoineamh', statusBought:'Ceannaithe', statusWrapped:'Fillte', filterAll:'Uile',
+                ownerMe:'Mé', ownerPartner:'Páirtí', ownerShared:'Comhroinnte', collapseAll:'Laghdaigh uile', expandAll:'Leathnaigh uile',
+                searchPlaceholder:'Cuardaigh ainm nó bronntanas...', emptyGiftsTitle:'Níl bronntanas ann',
+                emptyGiftsDesc:'Athraigh na scagairí nó cuir ceann nua leis.', noName:'Gan ainm', noNamesYet:'Gan ainm',
+                themeModalTitle:'Dath cúlra', themeModalDesc:'Roghnaigh as 10 dtéama dorcha.',
+                active:'Gníomhach', apply:'Cuir i bhfeidhm', editFolderTitle:'Cuir fillteán in eagar', newEventTitle:'Imeacht nua',
+                folderNameLabel:'Ainm an fhillteáin *', folderNamePlaceholder:'M.sh. Nollaig 2026...', folderDescLabel:'Cur síos (roghnach)',
+                folderDescPlaceholder:'Nollaig 2026', folderBudgetLabel:'Buiséad (€)', folderColorLabel:'Dath',
+                deleteFolder:'Scrios an fillteán', cancel:'Cealaigh', save:'Sábháil', delete:'Scrios',
+                editGiftTitle:'Cuir in eagar', addGiftTitle:'Cuir bronntanas leis', recipientLabel:'Faighteoir *',
+                recipientPlaceholder:'M.sh. Aoife...', giftTitleLabel:'Smaoineamh / cur síos *', giftTitlePlaceholder:'Leabhar, geansaí...',
+                statusLabel:'Stádas', ownerLabel:'Freagrach', priceLabel:'Praghas (€)', linkLabel:'Nasc (roghnach)', notesLabel:'Nótaí',
+                notesPlaceholder:'Méid, dath...', viewLink:'Féach nasc', edit:'Eagar',
+                toastSaved:'Sábháilte', toastStatusUpdated:'Stádas nuashonraithe', toastFolderUpdated:'Fillteán nuashonraithe',
+                toastFolderCreated:'Fillteán cruthaithe', toastFolderDeleted:'Fillteán scriosta', toastGiftUpdated:'Bronntanas nuashonraithe',
+                toastGiftAdded:'Bronntanas curtha leis', toastGiftDeleted:'Bronntanas scriosta',
+                deleteGiftConfirmTitle:'Scrios bronntanas?', deleteGiftConfirmText:(t,r)=>`Scrios "${t}" do ${r}?`,
+                deleteFolderConfirmTitle:'Scrios fillteán?', deleteFolderConfirmText:(n)=>`Scriosfar "${n}".`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} ceannaithe`, globalBought:(a,tot)=>`Ceannaithe: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Fillte: ${n}`, giftCount:(n)=>`${n} bronntanas`,
+                themes:{forest:'Glas giúise',midnight:'Gorm oíche',burntOrange:'Oráiste dóite',burgundy:'Burgúin',plum:'Pluma',terracotta:'Terracotta',teal:'Téal',espresso:'Seacláid',slate:'Slinn',olive:'Ológ dhorcha'}
+            },
+            hr: {
+                pageTitle:'Moji pokloni', locale:'hr-HR', dashboard:'Pregled', homeTitle:'Moji događaji',
+                homeSubtitle:'Organizirajte ideje i kupnju poklona u mapama. Sve se sprema automatski.',
+                theme:'Tema', newEvent:'Novi događaj', ambience:'Izgled', emptyEventsTitle:'Nema mapa',
+                emptyEventsDesc:'Stvorite prvu mapu za praćenje poklona.', createEvent:'Stvori događaj',
+                backToEvents:'Natrag na događaje', addGift:'Dodaj poklon', defaultEventSubtitle:'Ideje, kupnja i pakiranje.',
+                defaultFolderDesc:'Mapa poklona', spent:'Potrošeno', estimated:'Procjena', target:'Cilj',
+                statusFind:'Pronaći', statusIdea:'Ideja', statusBought:'Kupljeno', statusWrapped:'Zapakirano', filterAll:'Sve',
+                ownerMe:'Ja', ownerPartner:'Partner', ownerShared:'Zajedničko', collapseAll:'Sažmi sve', expandAll:'Proširi sve',
+                searchPlaceholder:'Traži ime ili poklon...', emptyGiftsTitle:'Nema poklona',
+                emptyGiftsDesc:'Promijenite filtre ili dodajte poklon.', noName:'Bez imena', noNamesYet:'Nema imena',
+                themeModalTitle:'Boja pozadine', themeModalDesc:'Odaberite između 10 tamnih tema.',
+                active:'Aktivno', apply:'Primijeni', editFolderTitle:'Uredi mapu', newEventTitle:'Novi događaj',
+                folderNameLabel:'Naziv mape *', folderNamePlaceholder:'Npr. Božić 2026...', folderDescLabel:'Opis (neobavezno)',
+                folderDescPlaceholder:'Prosinac 2026', folderBudgetLabel:'Proračun (€)', folderColorLabel:'Boja',
+                deleteFolder:'Izbriši mapu', cancel:'Odustani', save:'Spremi', delete:'Izbriši',
+                editGiftTitle:'Uredi poklon', addGiftTitle:'Dodaj poklon', recipientLabel:'Primatelj *',
+                recipientPlaceholder:'Npr. Ana...', giftTitleLabel:'Ideja / opis *', giftTitlePlaceholder:'Knjiga, džemper...',
+                statusLabel:'Status', ownerLabel:'Odgovoran', priceLabel:'Cijena (€)', linkLabel:'Poveznica (neobavezno)', notesLabel:'Bilješke',
+                notesPlaceholder:'Veličina, boja...', viewLink:'Otvori poveznicu', edit:'Uredi',
+                toastSaved:'Spremljeno', toastStatusUpdated:'Status ažuriran', toastFolderUpdated:'Mapa ažurirana',
+                toastFolderCreated:'Mapa stvorena', toastFolderDeleted:'Mapa izbrisana', toastGiftUpdated:'Poklon ažuriran',
+                toastGiftAdded:'Poklon dodan', toastGiftDeleted:'Poklon izbrisan',
+                deleteGiftConfirmTitle:'Izbrisati poklon?', deleteGiftConfirmText:(t,r)=>`Izbrisati „${t}“ za ${r}?`,
+                deleteFolderConfirmTitle:'Izbrisati mapu?', deleteFolderConfirmText:(n)=>`Mapa „${n}“ bit će izbrisana.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} kupljeno`, globalBought:(a,tot)=>`Kupljeno: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Zapakirano: ${n}`, giftCount:(n)=>`${n} kom`,
+                themes:{forest:'Bor zelena',midnight:'Ponoćno plava',burntOrange:'Zagrejana narančasta',burgundy:'Bordo',plum:'Šljiva',terracotta:'Terakota',teal:'Petrolej',espresso:'Čokolada',slate:'Škriljevac',olive:'Tamno maslinasta'}
+            },
+            hu: {
+                pageTitle:'Ajándékaim', locale:'hu-HU', dashboard:'Irányítópult', homeTitle:'Eseményeim',
+                homeSubtitle:'Rendszerezd az ajándékötleteket mappákba. Minden módosítás automatikusan mentésre kerül.',
+                theme:'Téma', newEvent:'Új esemény', ambience:'Hangulat', emptyEventsTitle:'Nincs mappa még',
+                emptyEventsDesc:'Hozd létre az első mappádat az ajándékok követéséhez.', createEvent:'Esemény létrehozása',
+                backToEvents:'Vissza az eseményekhez', addGift:'Ajándék hozzáadása', defaultEventSubtitle:'Ötletek, vásárlás és csomagolás.',
+                defaultFolderDesc:'Ajándékmappa', spent:'Elköltve', estimated:'Becsült', target:'Cél',
+                statusFind:'Keresendő', statusIdea:'Ötlet', statusBought:'Megvéve', statusWrapped:'Becsomagolva', filterAll:'Mind',
+                ownerMe:'Én', ownerPartner:'Partner', ownerShared:'Közös', collapseAll:'Összes bezárása', expandAll:'Összes kinyitása',
+                searchPlaceholder:'Név vagy ajándék keresése...', emptyGiftsTitle:'Nincs megjelenített ajándék',
+                emptyGiftsDesc:'Módosítsd a szűrőket vagy adj hozzá új ötletet.', noName:'Névtelen', noNamesYet:'Nincs név',
+                themeModalTitle:'Háttérszín', themeModalDesc:'Válassz 10 sötét téma közül.',
+                active:'Aktív', apply:'Alkalmaz', editFolderTitle:'Mappa szerkesztése', newEventTitle:'Új esemény',
+                folderNameLabel:'Mappa neve *', folderNamePlaceholder:'Pl.: Karácsony 2026...', folderDescLabel:'Leírás (opcionális)',
+                folderDescPlaceholder:'2026. december', folderBudgetLabel:'Költségkeret (€)', folderColorLabel:'Szín',
+                deleteFolder:'Mappa törlése', cancel:'Mégse', save:'Mentés', delete:'Törlés',
+                editGiftTitle:'Ajándék szerkesztése', addGiftTitle:'Ajándék hozzáadása', recipientLabel:'Címzett *',
+                recipientPlaceholder:'Pl.: Anna...', giftTitleLabel:'Ötlet / leírás *', giftTitlePlaceholder:'Könyv, pulóver...',
+                statusLabel:'Állapot', ownerLabel:'Felelős', priceLabel:'Ár (€)', linkLabel:'Link (opcionális)', notesLabel:'Jegyzetek',
+                notesPlaceholder:'Méret, szín...', viewLink:'Link megnyitása', edit:'Szerkesztés',
+                toastSaved:'Mentve', toastStatusUpdated:'Állapot frissítve', toastFolderUpdated:'Mappa frissítve',
+                toastFolderCreated:'Mappa létrehozva', toastFolderDeleted:'Mappa törölve', toastGiftUpdated:'Ajándék frissítve',
+                toastGiftAdded:'Ajándék hozzáadva', toastGiftDeleted:'Ajándék törölve',
+                deleteGiftConfirmTitle:'Ajándék törlése?', deleteGiftConfirmText:(t,r)=>`Törlöd: „${t}” (${r})?`,
+                deleteFolderConfirmTitle:'Mappa törlése?', deleteFolderConfirmText:(n)=>`A(z) „${n}” mappa törlődik.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} megvéve`, globalBought:(a,tot)=>`Megvéve: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Becsomagolva: ${n}`, giftCount:(n)=>`${n} db`,
+                themes:{forest:'Fenyőzöld',midnight:'Éjkék',burntOrange:'Égett narancs',burgundy:'Bordó',plum:'Szilva',terracotta:'Terrakotta',teal:'Türkizkék',espresso:'Csokoládé',slate:'Pala',olive:'Sötét olíva'}
+            },
+            it: {
+                pageTitle:'I Miei Regali', locale:'it-IT', dashboard:'Bacheca', homeTitle:'I Miei Eventi',
+                homeSubtitle:'Organizza idee e acquisti di regali per cartella. Ogni modifica viene salvata automaticamente.',
+                theme:'Tema', newEvent:'Nuovo evento', ambience:'Atmosfera', emptyEventsTitle:'Nessuna cartella evento',
+                emptyEventsDesc:'Crea la tua prima cartella per seguire i regali.', createEvent:'Crea evento',
+                backToEvents:'Torna agli eventi', addGift:'Aggiungi regalo', defaultEventSubtitle:'Idee, acquisti e pacchetti.',
+                defaultFolderDesc:'Cartella regali', spent:'Speso', estimated:'Stimato', target:'Obiettivo',
+                statusFind:'Da trovare', statusIdea:'Idea', statusBought:'Acquistato', statusWrapped:'Incartato', filterAll:'Tutti',
+                ownerMe:'Io', ownerPartner:'Partner', ownerShared:'Comune', collapseAll:'Comprimi tutto', expandAll:'Espandi tutto',
+                searchPlaceholder:'Cerca un nome o un regalo...', emptyGiftsTitle:'Nessun regalo',
+                emptyGiftsDesc:'Modifica i filtri o aggiungi un regalo.', noName:'Senza nome', noNamesYet:'Nessun nome',
+                themeModalTitle:'Colore di sfondo', themeModalDesc:'Scegli tra 10 temi scuri.',
+                active:'Attivo', apply:'Applica', editFolderTitle:'Modifica cartella', newEventTitle:'Nuovo evento',
+                folderNameLabel:'Nome cartella *', folderNamePlaceholder:'Es: Natale 2026...', folderDescLabel:'Descrizione (opzionale)',
+                folderDescPlaceholder:'Dicembre 2026', folderBudgetLabel:'Budget (€)', folderColorLabel:'Colore',
+                deleteFolder:'Elimina cartella', cancel:'Annulla', save:'Salva', delete:'Elimina',
+                editGiftTitle:'Modifica regalo', addGiftTitle:'Aggiungi regalo', recipientLabel:'Destinatario *',
+                recipientPlaceholder:'Es: Giulia...', giftTitleLabel:'Idea / descrizione *', giftTitlePlaceholder:'Libro, maglione...',
+                statusLabel:'Stato', ownerLabel:'Responsabile', priceLabel:'Prezzo (€)', linkLabel:'Link (opzionale)', notesLabel:'Note',
+                notesPlaceholder:'Taglia, colore...', viewLink:'Vedi link', edit:'Modifica',
+                toastSaved:'Salvato', toastStatusUpdated:'Stato aggiornato', toastFolderUpdated:'Cartella aggiornata',
+                toastFolderCreated:'Cartella creata', toastFolderDeleted:'Cartella eliminata', toastGiftUpdated:'Regalo aggiornato',
+                toastGiftAdded:'Regalo aggiunto', toastGiftDeleted:'Regalo eliminato',
+                deleteGiftConfirmTitle:'Eliminare regalo?', deleteGiftConfirmText:(t,r)=>`Eliminare «${t}» per ${r}?`,
+                deleteFolderConfirmTitle:'Eliminare cartella?', deleteFolderConfirmText:(n)=>`La cartella «${n}» verrà eliminata.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} acquistati`, globalBought:(a,tot)=>`Acquistati: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Incartati: ${n}`, giftCount:(n)=>`${n} regal${n===1?'o':'i'}`,
+                themes:{forest:'Verde abete',midnight:'Blu notte',burntOrange:'Arancio bruciato',burgundy:'Bordeaux',plum:'Prugna',terracotta:'Terracotta',teal:'Ottanio',espresso:'Cioccolato',slate:'Ardesia',olive:'Oliva scuro'}
+            },
+            ja: {
+                pageTitle:'マイギフト - イベント管理', locale:'ja-JP', dashboard:'ダッシュボード', homeTitle:'イベント一覧',
+                homeSubtitle:'フォルダごとにプレゼントのアイデアや購入状況を整理できます。変更は自動的に保存されます。',
+                theme:'テーマ', newEvent:'新規イベント', ambience:'雰囲気', emptyEventsTitle:'イベントフォルダがありません',
+                emptyEventsDesc:'最初のフォルダを作成してプレゼントを管理しましょう。', createEvent:'イベントを作成',
+                backToEvents:'イベント一覧に戻る', addGift:'プレゼントを追加', defaultEventSubtitle:'アイデア・購入・ラッピング管理。',
+                defaultFolderDesc:'プレゼントフォルダ', spent:'支出', estimated:'予定額', target:'予算目標',
+                statusFind:'未定', statusIdea:'アイデア', statusBought:'購入済み', statusWrapped:'包装済み', filterAll:'すべて',
+                ownerMe:'自分', ownerPartner:'パートナー', ownerShared:'共通', collapseAll:'すべて折りたたむ', expandAll:'すべて展開',
+                searchPlaceholder:'名前やプレゼントを検索...', emptyGiftsTitle:'プレゼントがありません',
+                emptyGiftsDesc:'フィルターを変更するか、新しいアイデアを追加してください。', noName:'名前なし', noNamesYet:'なし',
+                themeModalTitle:'背景カラー', themeModalDesc:'10種類のダークテーマから選択してください。',
+                active:'適用中', apply:'適用', editFolderTitle:'フォルダを編集', newEventTitle:'新規イベント',
+                folderNameLabel:'フォルダ名 *', folderNamePlaceholder:'例：クリスマス2026、誕生日...', folderDescLabel:'説明または日付（任意）',
+                folderDescPlaceholder:'例：2026年12月', folderBudgetLabel:'目標予算 (€)', folderColorLabel:'フォルダカラー',
+                deleteFolder:'このフォルダを削除', cancel:'キャンセル', save:'保存', delete:'削除',
+                editGiftTitle:'プレゼントを編集', addGiftTitle:'プレゼントを追加', recipientLabel:'贈る相手 *',
+                recipientPlaceholder:'例：太郎、花子...', giftTitleLabel:'アイデア・内容 *', giftTitlePlaceholder:'例：本、セーター...',
+                statusLabel:'ステータス', ownerLabel:'担当', priceLabel:'価格 (€)', linkLabel:'リンク・お店（任意）', notesLabel:'メモ（任意）',
+                notesPlaceholder:'サイズ、色など...', viewLink:'リンクを開く', edit:'編集',
+                toastSaved:'保存しました', toastStatusUpdated:'ステータスを更新しました', toastFolderUpdated:'フォルダを更新しました',
+                toastFolderCreated:'フォルダを作成しました', toastFolderDeleted:'フォルダを削除しました', toastGiftUpdated:'プレゼントを更新しました',
+                toastGiftAdded:'プレゼントを追加しました', toastGiftDeleted:'プレゼントを削除しました',
+                deleteGiftConfirmTitle:'削除しますか？', deleteGiftConfirmText:(t,r)=>`${r}向けの「${t}」を削除しますか？`,
+                deleteFolderConfirmTitle:'フォルダを削除しますか？', deleteFolderConfirmText:(n)=>`フォルダ「${n}」とすべての内容を削除します。`,
+                boughtSummary:(a,tot)=>`購入済 ${a} / ${tot}`, globalBought:(a,tot)=>`購入済み: ${a} / ${tot}`,
+                wrappedCount:(n)=>`包装済み: ${n}`, giftCount:(n)=>`${n} 件`,
+                themes:{forest:'パイングリーン',midnight:'ミッドナイトブルー',burntOrange:'バーントオレンジ',burgundy:'バーガンディ',plum:'プラム',terracotta:'テラコッタ',teal:'ティール',espresso:'エスプレッソ',slate:'スレート',olive:'ダークオリーブ'}
+            },
+            lt: {
+                pageTitle:'Mano dovanos', locale:'lt-LT', dashboard:'Suvestinė', homeTitle:'Mano įvykiai',
+                homeSubtitle:'Tvarkykite dovanų idėjas aplankuose. Visi pakeitimai išsaugomi automatiškai.',
+                theme:'Tema', newEvent:'Naujas įvykis', ambience:'Stilius', emptyEventsTitle:'Nėra aplankų',
+                emptyEventsDesc:'Sukurkite pirmąjį aplanką dovanoms sekti.', createEvent:'Sukurti įvykį',
+                backToEvents:'Grįžti', addGift:'Pridėti dovaną', defaultEventSubtitle:'Idėjos, pirkiniai ir pakavimas.',
+                defaultFolderDesc:'Dovanų aplankas', spent:'Išleista', estimated:'Planuojama', target:'Biudžetas',
+                statusFind:'Rasti', statusIdea:'Idėja', statusBought:'Nupirkta', statusWrapped:'Supakuota', filterAll:'Visi',
+                ownerMe:'Aš', ownerPartner:'Partneris', ownerShared:'Bendra', collapseAll:'Sutraukti viską', expandAll:'Išskleisti viską',
+                searchPlaceholder:'Ieškoti vardo ar dovanos...', emptyGiftsTitle:'Dovanų nėra',
+                emptyGiftsDesc:'Pakeiskite filtrus arba pridėkite dovaną.', noName:'Be vardo', noNamesYet:'Nėra vardų',
+                themeModalTitle:'Fono spalva', themeModalDesc:'Pasirinkite iš 10 tamsių temų.',
+                active:'Aktyvi', apply:'Taikyti', editFolderTitle:'Redaguoti aplanką', newEventTitle:'Naujas įvykis',
+                folderNameLabel:'Aplanko pavadinimas *', folderNamePlaceholder:'Pvz.: Kalėdos 2026...', folderDescLabel:'Aprašymas (nebūtina)',
+                folderDescPlaceholder:'2026 m. gruodis', folderBudgetLabel:'Biudžetas (€)', folderColorLabel:'Spalva',
+                deleteFolder:'Ištrinti aplanką', cancel:'Atšaukti', save:'Išsaugoti', delete:'Ištrinti',
+                editGiftTitle:'Redaguoti dovaną', addGiftTitle:'Pridėti dovaną', recipientLabel:'Gavėjas *',
+                recipientPlaceholder:'Pvz.: Ona...', giftTitleLabel:'Idėja / aprašymas *', giftTitlePlaceholder:'Knyga, megztinis...',
+                statusLabel:'Būsena', ownerLabel:'Atsakingas', priceLabel:'Kaina (€)', linkLabel:'Nuoroda (nebūtina)', notesLabel:'Pastabos',
+                notesPlaceholder:'Dydis, spalva...', viewLink:'Atidaryti', edit:'Redaguoti',
+                toastSaved:'Išsaugota', toastStatusUpdated:'Būsena atnaujinta', toastFolderUpdated:'Aplankas atnaujintas',
+                toastFolderCreated:'Aplankas sukurtas', toastFolderDeleted:'Aplankas ištrintas', toastGiftUpdated:'Dovana atnaujinta',
+                toastGiftAdded:'Dovana pridėta', toastGiftDeleted:'Dovana ištrinta',
+                deleteGiftConfirmTitle:'Ištrinti dovaną?', deleteGiftConfirmText:(t,r)=>`Ištrinti „${t}“ (${r})?`,
+                deleteFolderConfirmTitle:'Ištrinti aplanką?', deleteFolderConfirmText:(n)=>`Aplankas „${n}“ bus ištrintas.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} nupirkta`, globalBought:(a,tot)=>`Nupirkta: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Supakuota: ${n}`, giftCount:(n)=>`${n} vnt`,
+                themes:{forest:'Pušies žalia',midnight:'Vidurnakčio mėlyna',burntOrange:'Deginta oranžinė',burgundy:'Bordo',plum:'Slyvų',terracotta:'Terakota',teal:'Mėlyna žalia',espresso:'Šokoladas',slate:'Šiferis',olive:'Tamsiai alyvinė'}
+            },
+            lv: {
+                pageTitle:'Manas dāvanas', locale:'lv-LV', dashboard:'Pārskats', homeTitle:'Mani notikumi',
+                homeSubtitle:'Sakārtojiet dāvanu idejas mapēs. Visas izmaiņas tiek saglabātas automātiski.',
+                theme:'Tēma', newEvent:'Jauns notikums', ambience:'Noskaņa', emptyEventsTitle:'Nav mapju',
+                emptyEventsDesc:'Izveidojiet pirmo mapi dāvanu uzskaitei.', createEvent:'Izveidot notikumu',
+                backToEvents:'Atpakaļ', addGift:'Pievienot dāvanu', defaultEventSubtitle:'Idejas, pirkumi un iesaiņošana.',
+                defaultFolderDesc:'Dāvanu mape', spent:'Iztērēts', estimated:'Aprēķins', target:'Budžets',
+                statusFind:'Jāatrod', statusIdea:'Ideja', statusBought:'Nopirkts', statusWrapped:'Iesaiņots', filterAll:'Visi',
+                ownerMe:'Es', ownerPartner:'Partneris', ownerShared:'Kopīgs', collapseAll:'Sakļaut visus', expandAll:'Izvērst visus',
+                searchPlaceholder:'Meklēt vārdu vai dāvanu...', emptyGiftsTitle:'Nav dāvanu',
+                emptyGiftsDesc:'Mainiet filtrus vai pievienojiet dāvanu.', noName:'Bez vārda', noNamesYet:'Nav vārdu',
+                themeModalTitle:'Fona krāsa', themeModalDesc:'Izvēlieties no 10 tumšām tēmām.',
+                active:'Aktīva', apply:'Lietot', editFolderTitle:'Rediģēt mapi', newEventTitle:'Jauns notikums',
+                folderNameLabel:'Mapes nosaukums *', folderNamePlaceholder:'Piem.: Ziemassvētki 2026...', folderDescLabel:'Apraksts (neobligāti)',
+                folderDescPlaceholder:'2026. gada decembris', folderBudgetLabel:'Budžets (€)', folderColorLabel:'Krāsa',
+                deleteFolder:'Dzēst mapi', cancel:'Atcelt', save:'Saglabāt', delete:'Dzēst',
+                editGiftTitle:'Rediģēt dāvanu', addGiftTitle:'Pievienot dāvanu', recipientLabel:'Saņēmējs *',
+                recipientPlaceholder:'Piem.: Anna...', giftTitleLabel:'Ideja / apraksts *', giftTitlePlaceholder:'Grāmata, džemperis...',
+                statusLabel:'Statuss', ownerLabel:'Atbildīgais', priceLabel:'Cena (€)', linkLabel:'Saite (neobligāti)', notesLabel:'Piezīmes',
+                notesPlaceholder:'Izmērs, krāsa...', viewLink:'Atvērt saiti', edit:'Rediģēt',
+                toastSaved:'Saglabāts', toastStatusUpdated:'Statuss atjaunināts', toastFolderUpdated:'Mape atjaunināta',
+                toastFolderCreated:'Mape izveidota', toastFolderDeleted:'Mape dzēsta', toastGiftUpdated:'Dāvana atjaunināta',
+                toastGiftAdded:'Dāvana pievienota', toastGiftDeleted:'Dāvana dzēsta',
+                deleteGiftConfirmTitle:'Dzēst dāvanu?', deleteGiftConfirmText:(t,r)=>`Dzēst „${t}“ (${r})?`,
+                deleteFolderConfirmTitle:'Dzēst mapi?', deleteFolderConfirmText:(n)=>`Mape „${n}“ tiks dzēsta.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} nopirkts`, globalBought:(a,tot)=>`Nopirkts: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Iesaiņots: ${n}`, giftCount:(n)=>`${n} gab`,
+                themes:{forest:'Priežu zaļš',midnight:'Pusnakts zils',burntOrange:'Dedzināts oranžs',burgundy:'Bordo',plum:'Plūmju',terracotta:'Terakota',teal:'Zilzaļš',espresso:'Šokolāde',slate:'Šīferis',olive:'Tumši olīvzaļš'}
+            },
+            mt: {
+                pageTitle:'Ir-Rigali Tiegħi', locale:'mt-MT', dashboard:'Pannell', homeTitle:'L-Avvenimenti Tiegħi',
+                homeSubtitle:'Organizza l-ideat u x-xiri tar-rigali f’folders. Kollox jiġi ffrankat awtomatikament.',
+                theme:'Tema', newEvent:'Avveniment ġdid', ambience:'Atmosfera', emptyEventsTitle:'Ebda folder s’issa',
+                emptyEventsDesc:'Oħloq l-ewwel folder biex tibda ssegwi r-rigali.', createEvent:'Oħloq avveniment',
+                backToEvents:'Lura', addGift:'Żid rigal', defaultEventSubtitle:'Ideat, xiri u tgeżwir.',
+                defaultFolderDesc:'Folder tar-rigali', spent:'Minfuq', estimated:'Stmat', target:'Baġit',
+                statusFind:'Biex jinstab', statusIdea:'Idea', statusBought:'Mixtri', statusWrapped:'Imgeżwer', filterAll:'Kollha',
+                ownerMe:'Jien', ownerPartner:'Sieħeb/a', ownerShared:'Komuni', collapseAll:'Agħlaq kollox', expandAll:'Iftaħ kollox',
+                searchPlaceholder:'Fittex isem jew rigal...', emptyGiftsTitle:'Ebda rigal',
+                emptyGiftsDesc:'Ibdel il-filtri jew żid rigal ġdid.', noName:'Mingħajr isem', noNamesYet:'Ebda isem',
+                themeModalTitle:'Kulur tal-isfond', themeModalDesc:'Agħżel minn 10 temi skuri.',
+                active:'Attiva', apply:'Applika', editFolderTitle:'Editja l-folder', newEventTitle:'Avveniment ġdid',
+                folderNameLabel:'Isem il-folder *', folderNamePlaceholder:'Eż: Milied 2026...', folderDescLabel:'Deskrizzjoni (mhux obbligatorju)',
+                folderDescPlaceholder:'Diċembru 2026', folderBudgetLabel:'Baġit (€)', folderColorLabel:'Kulur',
+                deleteFolder:'Ħassar il-folder', cancel:'Ikkanċella', save:'Issejvja', delete:'Ħassar',
+                editGiftTitle:'Editja r-rigal', addGiftTitle:'Żid rigal', recipientLabel:'Riċevitur *',
+                recipientPlaceholder:'Eż: Maria...', giftTitleLabel:'Idea / deskrizzjoni *', giftTitlePlaceholder:'Ktieb, flokk...',
+                statusLabel:'Status', ownerLabel:'Responsabbli', priceLabel:'Prezz (€)', linkLabel:'Link (mhux obbligatorju)', notesLabel:'Noti',
+                notesPlaceholder:'Daqs, kulur...', viewLink:'Ara l-link', edit:'Editja',
+                toastSaved:'Issejvjat', toastStatusUpdated:'Status aġġornat', toastFolderUpdated:'Folder aġġornat',
+                toastFolderCreated:'Folder maħluq', toastFolderDeleted:'Folder imħassar', toastGiftUpdated:'Rigal aġġornat',
+                toastGiftAdded:'Rigal miżjud', toastGiftDeleted:'Rigal imħassar',
+                deleteGiftConfirmTitle:'Ħassar rigal?', deleteGiftConfirmText:(t,r)=>`Ħassar "${t}" għal ${r}?`,
+                deleteFolderConfirmTitle:'Ħassar folder?', deleteFolderConfirmText:(n)=>`Il-folder "${n}" se jitħassar.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} mixtri`, globalBought:(a,tot)=>`Mixtri: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Imgeżwer: ${n}`, giftCount:(n)=>`${n} rigal`,
+                themes:{forest:'Aħdar tal-arżnu',midnight:'Blu tal-lejl',burntOrange:'Oranġjo skur',burgundy:'Bordeaux',plum:'Pruna',terracotta:'Terracotta',teal:'Teal',espresso:'Ċikkulata',slate:'Lavanja',olive:'Żebbuġa skura'}
+            },
+            nl: {
+                pageTitle:'Mijn Cadeaus', locale:'nl-NL', dashboard:'Overzicht', homeTitle:'Mijn Evenementen',
+                homeSubtitle:'Organiseer cadeau-ideeën en aankopen in mappen. Alle wijzigingen worden automatisch opgeslagen.',
+                theme:'Thema', newEvent:'Nieuw evenement', ambience:'Sfeer', emptyEventsTitle:'Nog geen mappen',
+                emptyEventsDesc:'Maak je eerste map om cadeaus bij te houden.', createEvent:'Evenement maken',
+                backToEvents:'Terug naar evenementen', addGift:'Cadeau toevoegen', defaultEventSubtitle:'Ideeën, aankopen en inpakken.',
+                defaultFolderDesc:'Cadeaumap', spent:'Uitgegeven', estimated:'Geschat', target:'Doel',
+                statusFind:'Te zoeken', statusIdea:'Idee', statusBought:'Gekocht', statusWrapped:'Ingepakt', filterAll:'Alle',
+                ownerMe:'Ik', ownerPartner:'Partner', ownerShared:'Samen', collapseAll:'Alles inklappen', expandAll:'Alles uitklappen',
+                searchPlaceholder:'Zoek naam of cadeau...', emptyGiftsTitle:'Geen cadeaus getoond',
+                emptyGiftsDesc:'Pas filters aan of voeg een cadeau toe.', noName:'Zonder naam', noNamesYet:'Geen namen',
+                themeModalTitle:'Achtergrondkleur', themeModalDesc:'Kies uit 10 donkere thema’s.',
+                active:'Actief', apply:'Toepassen', editFolderTitle:'Map bewerken', newEventTitle:'Nieuw evenement',
+                folderNameLabel:'Mapnaam *', folderNamePlaceholder:'Bijv. Kerst 2026...', folderDescLabel:'Beschrijving (optioneel)',
+                folderDescPlaceholder:'December 2026', folderBudgetLabel:'Budget (€)', folderColorLabel:'Kleur',
+                deleteFolder:'Map verwijderen', cancel:'Annuleren', save:'Opslaan', delete:'Verwijderen',
+                editGiftTitle:'Cadeau bewerken', addGiftTitle:'Cadeau toevoegen', recipientLabel:'Ontvanger *',
+                recipientPlaceholder:'Bijv. Sophie...', giftTitleLabel:'Idee / beschrijving *', giftTitlePlaceholder:'Boek, trui...',
+                statusLabel:'Status', ownerLabel:'Verantwoordelijke', priceLabel:'Prijs (€)', linkLabel:'Link (optioneel)', notesLabel:'Notities',
+                notesPlaceholder:'Maat, kleur...', viewLink:'Bekijk link', edit:'Bewerken',
+                toastSaved:'Opgeslagen', toastStatusUpdated:'Status bijgewerkt', toastFolderUpdated:'Map bijgewerkt',
+                toastFolderCreated:'Map aangemaakt', toastFolderDeleted:'Map verwijderd', toastGiftUpdated:'Cadeau bijgewerkt',
+                toastGiftAdded:'Cadeau toegevoegd', toastGiftDeleted:'Cadeau verwijderd',
+                deleteGiftConfirmTitle:'Cadeau verwijderen?', deleteGiftConfirmText:(t,r)=>`„${t}“ voor ${r} verwijderen?`,
+                deleteFolderConfirmTitle:'Map verwijderen?', deleteFolderConfirmText:(n)=>`Map „${n}“ wordt verwijderd.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} gekocht`, globalBought:(a,tot)=>`Gekocht: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Ingepakt: ${n}`, giftCount:(n)=>`${n} cadeau${n!==1?'s':''}`,
+                themes:{forest:'Dennengroen',midnight:'Middernachtblauw',burntOrange:'Gebrand oranje',burgundy:'Bordeaux',plum:'Pruim',terracotta:'Terracotta',teal:'Petrol',espresso:'Chocolade',slate:'Leisteen',olive:'Donkerolijf'}
+            },
+            pl: {
+                pageTitle:'Moje prezenty', locale:'pl-PL', dashboard:'Pulpit', homeTitle:'Moje wydarzenia',
+                homeSubtitle:'Organizuj pomysły i zakupy prezentów w folderach. Zmiany zapisują się automatycznie.',
+                theme:'Motyw', newEvent:'Nowe wydarzenie', ambience:'Styl', emptyEventsTitle:'Brak folderów',
+                emptyEventsDesc:'Utwórz pierwszy folder, aby śledzić prezenty.', createEvent:'Utwórz wydarzenie',
+                backToEvents:'Wróć do wydarzeń', addGift:'Dodaj prezent', defaultEventSubtitle:'Pomysły, zakupy i pakowanie.',
+                defaultFolderDesc:'Folder prezentów', spent:'Wydano', estimated:'Szacunek', target:'Budżet',
+                statusFind:'Do znalezienia', statusIdea:'Pomysł', statusBought:'Kupione', statusWrapped:'Zapakowane', filterAll:'Wszystkie',
+                ownerMe:'Ja', ownerPartner:'Partner', ownerShared:'Wspólne', collapseAll:'Zwiń wszystko', expandAll:'Rozwiń wszystko',
+                searchPlaceholder:'Szukaj imienia lub prezentu...', emptyGiftsTitle:'Brak prezentów',
+                emptyGiftsDesc:'Zmień filtry lub dodaj prezent.', noName:'Bez nazwy', noNamesYet:'Brak imion',
+                themeModalTitle:'Kolor tła', themeModalDesc:'Wybierz spośród 10 ciemnych motywów.',
+                active:'Aktywny', apply:'Zastosuj', editFolderTitle:'Edytuj folder', newEventTitle:'Nowe wydarzenie',
+                folderNameLabel:'Nazwa folderu *', folderNamePlaceholder:'Np. Święta 2026...', folderDescLabel:'Opis (opcjonalnie)',
+                folderDescPlaceholder:'Grudzień 2026', folderBudgetLabel:'Budżet (€)', folderColorLabel:'Kolor',
+                deleteFolder:'Usuń folder', cancel:'Anuluj', save:'Zapisz', delete:'Usuń',
+                editGiftTitle:'Edytuj prezent', addGiftTitle:'Dodaj prezent', recipientLabel:'Odbiorca *',
+                recipientPlaceholder:'Np. Anna...', giftTitleLabel:'Pomysł / opis *', giftTitlePlaceholder:'Książka, sweter...',
+                statusLabel:'Status', ownerLabel:'Osoba', priceLabel:'Cena (€)', linkLabel:'Link (opcjonalnie)', notesLabel:'Notatki',
+                notesPlaceholder:'Rozmiar, kolor...', viewLink:'Zobacz link', edit:'Edytuj',
+                toastSaved:'Zapisano', toastStatusUpdated:'Status zaktualizowany', toastFolderUpdated:'Folder zaktualizowany',
+                toastFolderCreated:'Utworzono folder', toastFolderDeleted:'Usunięto folder', toastGiftUpdated:'Zaktualizowano prezent',
+                toastGiftAdded:'Dodano prezent', toastGiftDeleted:'Usunięto prezent',
+                deleteGiftConfirmTitle:'Usunąć prezent?', deleteGiftConfirmText:(t,r)=>`Usunąć „${t}“ dla ${r}?`,
+                deleteFolderConfirmTitle:'Usunąć folder?', deleteFolderConfirmText:(n)=>`Folder „${n}“ zostanie usunięty.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} kupione`, globalBought:(a,tot)=>`Kupione: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Zapakowane: ${n}`, giftCount:(n)=>`${n} szt`,
+                themes:{forest:'Sosnowa zieleń',midnight:'Nocny błękit',burntOrange:'Palony pomarańcz',burgundy:'Bordo',plum:'Śliwka',terracotta:'Terakota',teal:'Morski',espresso:'Czekolada',slate:'Łupek',olive:'Ciemna oliwka'}
+            },
+            pt: {
+                pageTitle:'Meus Presentes', locale:'pt-PT', dashboard:'Painel', homeTitle:'Meus Eventos',
+                homeSubtitle:'Organize ideias e compras de presentes por pasta. Tudo é guardado automaticamente.',
+                theme:'Tema', newEvent:'Novo evento', ambience:'Ambiente', emptyEventsTitle:'Sem pastas de eventos',
+                emptyEventsDesc:'Crie a sua primeira pasta para acompanhar presentes.', createEvent:'Criar evento',
+                backToEvents:'Voltar aos eventos', addGift:'Adicionar presente', defaultEventSubtitle:'Ideias, compras e embrulhos.',
+                defaultFolderDesc:'Pasta de presentes', spent:'Gasto', estimated:'Estimado', target:'Objetivo',
+                statusFind:'A procurar', statusIdea:'Ideia', statusBought:'Comprado', statusWrapped:'Embrulhado', filterAll:'Todos',
+                ownerMe:'Eu', ownerPartner:'Parceiro(a)', ownerShared:'Comum', collapseAll:'Recolher tudo', expandAll:'Expandir tudo',
+                searchPlaceholder:'Pesquisar nome ou presente...', emptyGiftsTitle:'Sem presentes',
+                emptyGiftsDesc:'Altere os filtros ou adicione uma ideia.', noName:'Sem nome', noNamesYet:'Sem nomes',
+                themeModalTitle:'Cor de fundo', themeModalDesc:'Escolha entre 10 temas escuros.',
+                active:'Ativo', apply:'Aplicar', editFolderTitle:'Editar pasta', newEventTitle:'Novo evento',
+                folderNameLabel:'Nome da pasta *', folderNamePlaceholder:'Ex: Natal 2026...', folderDescLabel:'Descrição (opcional)',
+                folderDescPlaceholder:'Dezembro 2026', folderBudgetLabel:'Orçamento (€)', folderColorLabel:'Cor',
+                deleteFolder:'Eliminar pasta', cancel:'Cancelar', save:'Guardar', delete:'Eliminar',
+                editGiftTitle:'Editar presente', addGiftTitle:'Adicionar presente', recipientLabel:'Destinatário *',
+                recipientPlaceholder:'Ex: Sofia...', giftTitleLabel:'Ideia / descrição *', giftTitlePlaceholder:'Livro, camisola...',
+                statusLabel:'Estado', ownerLabel:'Responsável', priceLabel:'Preço (€)', linkLabel:'Link (opcional)', notesLabel:'Notas',
+                notesPlaceholder:'Tamanho, cor...', viewLink:'Ver link', edit:'Editar',
+                toastSaved:'Guardado', toastStatusUpdated:'Estado atualizado', toastFolderUpdated:'Pasta atualizada',
+                toastFolderCreated:'Pasta criada', toastFolderDeleted:'Pasta eliminada', toastGiftUpdated:'Presente atualizado',
+                toastGiftAdded:'Presente adicionado', toastGiftDeleted:'Presente eliminado',
+                deleteGiftConfirmTitle:'Eliminar presente?', deleteGiftConfirmText:(t,r)=>`Eliminar «${t}» para ${r}?`,
+                deleteFolderConfirmTitle:'Eliminar pasta?', deleteFolderConfirmText:(n)=>`A pasta «${n}» será eliminada.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} comprados`, globalBought:(a,tot)=>`Comprados: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Embrulhados: ${n}`, giftCount:(n)=>`${n} presente${n!==1?'s':''}`,
+                themes:{forest:'Verde pinho',midnight:'Azul meia-noite',burntOrange:'Laranja queimado',burgundy:'Bordô',plum:'Ameixa',terracotta:'Terracota',teal:'Azul petróleo',espresso:'Chocolate',slate:'Ardósia',olive:'Azeitona escuro'}
+            },
+            ro: {
+                pageTitle:'Cadourile mele', locale:'ro-RO', dashboard:'Panou', homeTitle:'Evenimentele mele',
+                homeSubtitle:'Organizează ideile și cumpărăturile de cadouri în dosare. Modificările se salvează automat.',
+                theme:'Temă', newEvent:'Eveniment nou', ambience:'Stil', emptyEventsTitle:'Niciun dosar încă',
+                emptyEventsDesc:'Creează primul dosar pentru a urmări cadourile.', createEvent:'Creează eveniment',
+                backToEvents:'Înapoi la evenimente', addGift:'Adaugă cadou', defaultEventSubtitle:'Idei, cumpărături și împachetare.',
+                defaultFolderDesc:'Dosar cadouri', spent:'Cheltuit', estimated:'Estimat', target:'Obiectiv',
+                statusFind:'De găsit', statusIdea:'Idee', statusBought:'Cumpărat', statusWrapped:'Împachetat', filterAll:'Toate',
+                ownerMe:'Eu', ownerPartner:'Partener', ownerShared:'Comun', collapseAll:'Restrânge tot', expandAll:'Extinde tot',
+                searchPlaceholder:'Caută nume sau cadou...', emptyGiftsTitle:'Niciun cadou',
+                emptyGiftsDesc:'Schimbă filtrele sau adaugă o idee.', noName:'Fără nume', noNamesYet:'Fără nume',
+                themeModalTitle:'Culoare fundal', themeModalDesc:'Alege din 10 teme întunecate.',
+                active:'Activă', apply:'Aplică', editFolderTitle:'Editează dosarul', newEventTitle:'Eveniment nou',
+                folderNameLabel:'Nume dosar *', folderNamePlaceholder:'Ex: Crăciun 2026...', folderDescLabel:'Descriere (opțional)',
+                folderDescPlaceholder:'Decembrie 2026', folderBudgetLabel:'Buget (€)', folderColorLabel:'Culoare',
+                deleteFolder:'Șterge dosarul', cancel:'Anulează', save:'Salvează', delete:'Șterge',
+                editGiftTitle:'Editează cadoul', addGiftTitle:'Adaugă cadou', recipientLabel:'Destinatar *',
+                recipientPlaceholder:'Ex: Ana...', giftTitleLabel:'Idee / descriere *', giftTitlePlaceholder:'Carte, pulover...',
+                statusLabel:'Stare', ownerLabel:'Responsabil', priceLabel:'Preț (€)', linkLabel:'Link (opțional)', notesLabel:'Note',
+                notesPlaceholder:'Mărime, culoare...', viewLink:'Vezi link', edit:'Editează',
+                toastSaved:'Salvat', toastStatusUpdated:'Stare actualizată', toastFolderUpdated:'Dosar actualizat',
+                toastFolderCreated:'Dosar creat', toastFolderDeleted:'Dosar șters', toastGiftUpdated:'Cadou actualizat',
+                toastGiftAdded:'Cadou adăugat', toastGiftDeleted:'Cadou șters',
+                deleteGiftConfirmTitle:'Ștergi cadoul?', deleteGiftConfirmText:(t,r)=>`Ștergi «${t}» pentru ${r}?`,
+                deleteFolderConfirmTitle:'Ștergi dosarul?', deleteFolderConfirmText:(n)=>`Dosarul «${n}» va fi șters.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} cumpărate`, globalBought:(a,tot)=>`Cumpărate: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Împachetate: ${n}`, giftCount:(n)=>`${n} cadou${n!==1?'ri':''}`,
+                themes:{forest:'Verde brad',midnight:'Albastru nocturn',burntOrange:'Portocaliu ars',burgundy:'Burgund',plum:'Prună',terracotta:'Teracotă',teal:'Petrol',espresso:'Ciocolată',slate:'Ardezie',olive:'Măsliniu închis'}
+            },
+            ru: {
+                pageTitle:'Мои подарки', locale:'ru-RU', dashboard:'Панель', homeTitle:'Мои события',
+                homeSubtitle:'Организуйте идеи и покупки подарков по папкам. Все изменения сохраняются автоматически.',
+                theme:'Тема', newEvent:'Новое событие', ambience:'Атмосфера', emptyEventsTitle:'Нет папок событий',
+                emptyEventsDesc:'Создайте первую папку для отслеживания подарков.', createEvent:'Создать событие',
+                backToEvents:'К событиям', addGift:'Добавить подарок', defaultEventSubtitle:'Идеи, покупки и упаковка.',
+                defaultFolderDesc:'Папка подарков', spent:'Потрачено', estimated:'Оценка', target:'Бюджет',
+                statusFind:'Найти', statusIdea:'Идея', statusBought:'Куплено', statusWrapped:'Упаковано', filterAll:'Все',
+                ownerMe:'Я', ownerPartner:'Партнёр', ownerShared:'Общее', collapseAll:'Свернуть все', expandAll:'Развернуть все',
+                searchPlaceholder:'Поиск по имени или подарку...', emptyGiftsTitle:'Подарки не найдены',
+                emptyGiftsDesc:'Измените фильтры или добавьте идею.', noName:'Без имени', noNamesYet:'Нет имён',
+                themeModalTitle:'Цвет фона', themeModalDesc:'Выберите тёмный оттенок из 10 тем.',
+                active:'Активна', apply:'Применить', editFolderTitle:'Изменить папку', newEventTitle:'Новое событие',
+                folderNameLabel:'Название папки *', folderNamePlaceholder:'Напр.: Новый год 2026...', folderDescLabel:'Описание (необязательно)',
+                folderDescPlaceholder:'Декабрь 2026', folderBudgetLabel:'Бюджет (€)', folderColorLabel:'Цвет',
+                deleteFolder:'Удалить папку', cancel:'Отмена', save:'Сохранить', delete:'Удалить',
+                editGiftTitle:'Изменить подарок', addGiftTitle:'Добавить подарок', recipientLabel:'Получатель *',
+                recipientPlaceholder:'Напр.: Анна...', giftTitleLabel:'Идея / описание *', giftTitlePlaceholder:'Книга, свитер...',
+                statusLabel:'Статус', ownerLabel:'Ответственный', priceLabel:'Цена (€)', linkLabel:'Ссылка (необязательно)', notesLabel:'Заметки',
+                notesPlaceholder:'Размер, цвет...', viewLink:'Открыть', edit:'Изменить',
+                toastSaved:'Сохранено', toastStatusUpdated:'Статус обновлён', toastFolderUpdated:'Папка обновлена',
+                toastFolderCreated:'Папка создана', toastFolderDeleted:'Папка удалена', toastGiftUpdated:'Подарок обновлён',
+                toastGiftAdded:'Подарок добавлен', toastGiftDeleted:'Подарок удалён',
+                deleteGiftConfirmTitle:'Удалить подарок?', deleteGiftConfirmText:(t,r)=>`Удалить «${t}» для ${r}?`,
+                deleteFolderConfirmTitle:'Удалить папку?', deleteFolderConfirmText:(n)=>`Папка «${n}» будет удалена.`,
+                boughtSummary:(a,tot)=>`Куплено: ${a} / ${tot}`, globalBought:(a,tot)=>`Куплено: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Упаковано: ${n}`, giftCount:(n)=>`Подарков: ${n}`,
+                themes:{forest:'Еловый',midnight:'Полуночный синий',burntOrange:'Жжёный оранжевый',burgundy:'Бордовый',plum:'Сливовый',terracotta:'Терракота',teal:'Бирюзовый',espresso:'Шоколад',slate:'Сланец',olive:'Тёмно-оливковый'}
+            },
+            sk: {
+                pageTitle:'Moje darčeky', locale:'sk-SK', dashboard:'Prehľad', homeTitle:'Moje udalosti',
+                homeSubtitle:'Organizujte nápady a nákupy darčekov do priečinkov. Všetko sa ukladá automaticky.',
+                theme:'Téma', newEvent:'Nová udalosť', ambience:'Vzhľad', emptyEventsTitle:'Žiadne priečinky',
+                emptyEventsDesc:'Vytvorte prvý priečinok na sledovanie darčekov.', createEvent:'Vytvoriť udalosť',
+                backToEvents:'Späť na udalosti', addGift:'Pridať darček', defaultEventSubtitle:'Nápady, nákupy a balenie.',
+                defaultFolderDesc:'Priečinok darčekov', spent:'Minuté', estimated:'Odhad', target:'Cieľ',
+                statusFind:'Nájsť', statusIdea:'Nápad', statusBought:'Kúpené', statusWrapped:'Zabalené', filterAll:'Všetky',
+                ownerMe:'Ja', ownerPartner:'Partner', ownerShared:'Spoločné', collapseAll:'Zbaliť všetko', expandAll:'Rozbaliť všetko',
+                searchPlaceholder:'Hľadať meno alebo darček...', emptyGiftsTitle:'Žiadne darčeky',
+                emptyGiftsDesc:'Zmeňte filtre alebo pridajte darček.', noName:'Bez mena', noNamesYet:'Žiadne mená',
+                themeModalTitle:'Farba pozadia', themeModalDesc:'Vyberte si z 10 tmavých tém.',
+                active:'Aktívna', apply:'Použiť', editFolderTitle:'Upraviť priečinok', newEventTitle:'Nová udalosť',
+                folderNameLabel:'Názov priečinka *', folderNamePlaceholder:'Napr.: Vianoce 2026...', folderDescLabel:'Popis (voliteľné)',
+                folderDescPlaceholder:'December 2026', folderBudgetLabel:'Rozpočet (€)', folderColorLabel:'Farba',
+                deleteFolder:'Zmazať priečinok', cancel:'Zrušiť', save:'Uložiť', delete:'Zmazať',
+                editGiftTitle:'Upraviť darček', addGiftTitle:'Pridať darček', recipientLabel:'Obdarovaný *',
+                recipientPlaceholder:'Napr.: Jana...', giftTitleLabel:'Nápad / popis *', giftTitlePlaceholder:'Kniha, sveter...',
+                statusLabel:'Stav', ownerLabel:'Zodpovedný', priceLabel:'Cena (€)', linkLabel:'Odkaz (voliteľné)', notesLabel:'Poznámky',
+                notesPlaceholder:'Veľkosť, farba...', viewLink:'Zobraziť odkaz', edit:'Upraviť',
+                toastSaved:'Uložené', toastStatusUpdated:'Stav aktualizovaný', toastFolderUpdated:'Priečinok aktualizovaný',
+                toastFolderCreated:'Priečinok vytvorený', toastFolderDeleted:'Priečinok zmazaný', toastGiftUpdated:'Darček aktualizovaný',
+                toastGiftAdded:'Darček pridaný', toastGiftDeleted:'Darček zmazaný',
+                deleteGiftConfirmTitle:'Zmazať darček?', deleteGiftConfirmText:(t,r)=>`Zmazať „${t}“ pre ${r}?`,
+                deleteFolderConfirmTitle:'Zmazať priečinok?', deleteFolderConfirmText:(n)=>`Priečinok „${n}“ bude zmazaný.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} kúpené`, globalBought:(a,tot)=>`Kúpené: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Zabalené: ${n}`, giftCount:(n)=>`${n} ks`,
+                themes:{forest:'Jedľová zelená',midnight:'Polnočná modrá',burntOrange:'Pálená oranžová',burgundy:'Bordó',plum:'Slivková',terracotta:'Terakota',teal:'Petrolejová',espresso:'Čokoláda',slate:'Bridlicová',olive:'Tmavo olivová'}
+            },
+            sl: {
+                pageTitle:'Moja darila', locale:'sl-SI', dashboard:'Pregled', homeTitle:'Moji dogodki',
+                homeSubtitle:'Organizirajte ideje in nakupe daril v mapah. Vse spremembe se shranjujejo samodejno.',
+                theme:'Tema', newEvent:'Nov dogodek', ambience:'Videz', emptyEventsTitle:'Ni map',
+                emptyEventsDesc:'Ustvarite prvo mapo za sledenje darilom.', createEvent:'Ustvari dogodek',
+                backToEvents:'Nazaj', addGift:'Dodaj darilo', defaultEventSubtitle:'Ideje, nakupi in zavijanje.',
+                defaultFolderDesc:'Mapa daril', spent:'Porabljeno', estimated:'Ocena', target:'Cilj',
+                statusFind:'Najti', statusIdea:'Ideja', statusBought:'Kupljeno', statusWrapped:'Zavito', filterAll:'Vse',
+                ownerMe:'Jaz', ownerPartner:'Partner', ownerShared:'Skupno', collapseAll:'Strni vse', expandAll:'Razširi vse',
+                searchPlaceholder:'Išči ime ali darilo...', emptyGiftsTitle:'Ni daril',
+                emptyGiftsDesc:'Spremenite filtre ali dodajte darilo.', noName:'Brez imena', noNamesYet:'Ni imen',
+                themeModalTitle:'Barva ozadja', themeModalDesc:'Izberite med 10 temnimi temami.',
+                active:'Aktivna', apply:'Uporabi', editFolderTitle:'Uredi mapo', newEventTitle:'Nov dogodek',
+                folderNameLabel:'Ime mape *', folderNamePlaceholder:'Npr.: Božič 2026...', folderDescLabel:'Opis (neobvezno)',
+                folderDescPlaceholder:'December 2026', folderBudgetLabel:'Proračun (€)', folderColorLabel:'Barva',
+                deleteFolder:'Izbriši mapo', cancel:'Prekliči', save:'Shrani', delete:'Izbriši',
+                editGiftTitle:'Uredi darilo', addGiftTitle:'Dodaj darilo', recipientLabel:'Prejemnik *',
+                recipientPlaceholder:'Npr.: Ana...', giftTitleLabel:'Ideja / opis *', giftTitlePlaceholder:'Knjiga, pulover...',
+                statusLabel:'Status', ownerLabel:'Odgovoren', priceLabel:'Cena (€)', linkLabel:'Povezava (neobvezno)', notesLabel:'Opombe',
+                notesPlaceholder:'Velikost, barva...', viewLink:'Odpri', edit:'Uredi',
+                toastSaved:'Shranjeno', toastStatusUpdated:'Status posodobljen', toastFolderUpdated:'Mapa posodobljena',
+                toastFolderCreated:'Mapa ustvarjena', toastFolderDeleted:'Mapa izbrisana', toastGiftUpdated:'Darilo posodobljeno',
+                toastGiftAdded:'Darilo dodano', toastGiftDeleted:'Darilo izbrisano',
+                deleteGiftConfirmTitle:'Izbrišem darilo?', deleteGiftConfirmText:(t,r)=>`Izbrišem „${t}“ za ${r}?`,
+                deleteFolderConfirmTitle:'Izbrišem mapo?', deleteFolderConfirmText:(n)=>`Mapa „${n}“ bo izbrisana.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} kupljeno`, globalBought:(a,tot)=>`Kupljeno: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Zavito: ${n}`, giftCount:(n)=>`${n} kos`,
+                themes:{forest:'Borovo zelena',midnight:'Polnočno modra',burntOrange:'Žgana oranžna',burgundy:'Bordo',plum:'Slivova',terracotta:'Terakota',teal:'Petrol',espresso:'Čokolada',slate:'Skrilavec',olive:'Temno olivna'}
+            },
+            sv: {
+                pageTitle:'Mina presenter', locale:'sv-SE', dashboard:'Översikt', homeTitle:'Mina händelser',
+                homeSubtitle:'Organisera presentidéer och köp i mappar. Alla ändringar sparas automatiskt.',
+                theme:'Tema', newEvent:'Ny händelse', ambience:'Känsla', emptyEventsTitle:'Inga mappar ännu',
+                emptyEventsDesc:'Skapa din första mapp för att följa presenter.', createEvent:'Skapa händelse',
+                backToEvents:'Tillbaka', addGift:'Lägg till present', defaultEventSubtitle:'Idéer, köp och inslagning.',
+                defaultFolderDesc:'Presentmapp', spent:'Spenderat', estimated:'Beräknat', target:'Mål',
+                statusFind:'Att hitta', statusIdea:'Idé', statusBought:'Köpt', statusWrapped:'Inslagen', filterAll:'Alla',
+                ownerMe:'Jag', ownerPartner:'Partner', ownerShared:'Gemensam', collapseAll:'Fäll ihop alla', expandAll:'Expandera alla',
+                searchPlaceholder:'Sök namn eller present...', emptyGiftsTitle:'Inga presenter',
+                emptyGiftsDesc:'Ändra filtren eller lägg till en present.', noName:'Utan namn', noNamesYet:'Inga namn',
+                themeModalTitle:'Bakgrundsfärg', themeModalDesc:'Välj bland 10 mörka teman.',
+                active:'Aktiv', apply:'Använd', editFolderTitle:'Redigera mapp', newEventTitle:'Ny händelse',
+                folderNameLabel:'Mappnamn *', folderNamePlaceholder:'T.ex. Jul 2026...', folderDescLabel:'Beskrivning (valfritt)',
+                folderDescPlaceholder:'December 2026', folderBudgetLabel:'Budget (€)', folderColorLabel:'Färg',
+                deleteFolder:'Ta bort mapp', cancel:'Avbryt', save:'Spara', delete:'Ta bort',
+                editGiftTitle:'Redigera present', addGiftTitle:'Lägg till present', recipientLabel:'Mottagare *',
+                recipientPlaceholder:'T.ex. Anna...', giftTitleLabel:'Idé / beskrivning *', giftTitlePlaceholder:'Bok, tröja...',
+                statusLabel:'Status', ownerLabel:'Ansvarig', priceLabel:'Pris (€)', linkLabel:'Länk (valfritt)', notesLabel:'Anteckningar',
+                notesPlaceholder:'Storlek, färg...', viewLink:'Öppna länk', edit:'Redigera',
+                toastSaved:'Sparad', toastStatusUpdated:'Status uppdaterad', toastFolderUpdated:'Mapp uppdaterad',
+                toastFolderCreated:'Mapp skapad', toastFolderDeleted:'Mapp borttagen', toastGiftUpdated:'Present uppdaterad',
+                toastGiftAdded:'Present tillagd', toastGiftDeleted:'Present borttagen',
+                deleteGiftConfirmTitle:'Ta bort present?', deleteGiftConfirmText:(t,r)=>`Ta bort "${t}" till ${r}?`,
+                deleteFolderConfirmTitle:'Ta bort mapp?', deleteFolderConfirmText:(n)=>`Mappen "${n}" tas bort.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} köpta`, globalBought:(a,tot)=>`Köpta: ${a} / ${tot}`,
+                wrappedCount:(n)=>`Inslagna: ${n}`, giftCount:(n)=>`${n} st`,
+                themes:{forest:'Grangrön',midnight:'Midnattsblå',burntOrange:'Bränd orange',burgundy:'Bordeaux',plum:'Plommon',terracotta:'Terrakotta',teal:'Petrol',espresso:'Choklad',slate:'Skiffer',olive:'Mörkoliv'}
+            },
+            zh: {
+                pageTitle:'我的礼物 - 追踪与活动文件夹', locale:'zh-CN', dashboard:'仪表盘', homeTitle:'我的活动',
+                homeSubtitle:'按文件夹整理您的礼物想法和购买记录。所有更改都会自动保存在此设备上。',
+                theme:'主题', newEvent:'新建活动', ambience:'氛围', emptyEventsTitle:'暂无活动文件夹',
+                emptyEventsDesc:'创建您的第一个文件夹以开始记录礼物。', createEvent:'创建活动',
+                backToEvents:'返回活动列表', addGift:'添加礼物', defaultEventSubtitle:'追踪想法、购买与包装进度。',
+                defaultFolderDesc:'礼物文件夹', spent:'已花费', estimated:'预计', target:'预算目标',
+                statusFind:'待寻找', statusIdea:'有想法', statusBought:'已购买', statusWrapped:'已包装', filterAll:'全部',
+                ownerMe:'我', ownerPartner:'伴侣', ownerShared:'共同', collapseAll:'全部折叠', expandAll:'全部展开',
+                searchPlaceholder:'搜索姓名或礼物...', emptyGiftsTitle:'没有显示的礼物',
+                emptyGiftsDesc:'请尝试更改筛选条件或添加新礼物。', noName:'未命名', noNamesYet:'暂无姓名',
+                themeModalTitle:'背景颜色', themeModalDesc:'从10种深色主题中选择您喜欢的配色。',
+                active:'当前使用', apply:'应用', editFolderTitle:'编辑文件夹', newEventTitle:'新建活动',
+                folderNameLabel:'文件夹名称 *', folderNamePlaceholder:'例如：2026圣诞节、生日...', folderDescLabel:'描述或日期（可选）',
+                folderDescPlaceholder:'例如：2026年12月', folderBudgetLabel:'目标预算 (€)', folderColorLabel:'文件夹颜色',
+                deleteFolder:'删除此文件夹', cancel:'取消', save:'保存', delete:'删除',
+                editGiftTitle:'编辑礼物', addGiftTitle:'添加礼物', recipientLabel:'收礼人（姓名）*',
+                recipientPlaceholder:'例如：小明、小红...', giftTitleLabel:'礼物想法 / 描述 *', giftTitlePlaceholder:'例如：小说、羊毛衫...',
+                statusLabel:'状态', ownerLabel:'负责人', priceLabel:'预计/实际价格 (€)', linkLabel:'链接 / 商店（可选）', notesLabel:'备注（可选）',
+                notesPlaceholder:'尺码、颜色、偏好...', viewLink:'查看链接', edit:'编辑',
+                toastSaved:'已保存', toastStatusUpdated:'状态已更新', toastFolderUpdated:'文件夹已更新',
+                toastFolderCreated:'新文件夹已创建', toastFolderDeleted:'文件夹已删除', toastGiftUpdated:'礼物已更新',
+                toastGiftAdded:'礼物已添加', toastGiftDeleted:'礼物已删除',
+                deleteGiftConfirmTitle:'删除此礼物？', deleteGiftConfirmText:(t,r)=>`确定要删除送给 ${r} 的「${t}」吗？`,
+                deleteFolderConfirmTitle:'删除此文件夹？', deleteFolderConfirmText:(n)=>`文件夹「${n}」及其所有礼物将被删除。`,
+                boughtSummary:(a,tot)=>`已买 ${a} / ${tot}`, globalBought:(a,tot)=>`已购买 ${a} / ${tot} 件`,
+                wrappedCount:(n)=>`已包装 ${n} 件`, giftCount:(n)=>`${n} 件礼物`,
+                themes:{forest:'松绿',midnight:'午夜蓝',burntOrange:'焦橙',burgundy:'酒红',plum:'梅紫',terracotta:'赤陶',teal:'蓝绿',espresso:'浓缩咖啡',slate:'石板灰',olive:'深橄榄'}
+            }
+        };
+
+        const THEMES = {
+            forest: { id:'forest', swatch:'#1e523e', main:'#0a1914', surface:'#0f241c', cardTop:'rgba(22,51,40,0.92)', cardBottom:'rgba(15,36,28,0.96)', elevated:'#1e4235', elevatedHover:'#2a5a48', input:'rgba(10,25,20,0.85)', glow:'rgba(229,169,60,0.12)', thumb:'#2a5a48' },
+            midnight: { id:'midnight', swatch:'#234475', main:'#0a1220', surface:'#101d32', cardTop:'rgba(22,39,66,0.92)', cardBottom:'rgba(14,26,46,0.96)', elevated:'#1f365c', elevatedHover:'#2a4778', input:'rgba(10,18,32,0.85)', glow:'rgba(96,165,250,0.14)', thumb:'#2a4778' },
+            burntOrange: { id:'burntOrange', swatch:'#8f4419', main:'#1c1008', surface:'#29170c', cardTop:'rgba(54,30,15,0.92)', cardBottom:'rgba(38,21,10,0.96)', elevated:'#4a2813', elevatedHover:'#613418', input:'rgba(28,16,8,0.85)', glow:'rgba(245,158,11,0.14)', thumb:'#613418' },
+            burgundy: { id:'burgundy', swatch:'#752236', main:'#1b0b10', surface:'#291018', cardTop:'rgba(54,21,32,0.92)', cardBottom:'rgba(36,14,22,0.96)', elevated:'#4a1d2c', elevatedHover:'#63263b', input:'rgba(27,11,16,0.85)', glow:'rgba(244,91,105,0.14)', thumb:'#63263b' },
+            plum: { id:'plum', swatch:'#572f75', main:'#150d1d', surface:'#20142c', cardTop:'rgba(43,27,59,0.92)', cardBottom:'rgba(29,18,41,0.96)', elevated:'#3b2452', elevatedHover:'#4f316d', input:'rgba(21,13,29,0.85)', glow:'rgba(192,132,252,0.14)', thumb:'#4f316d' },
+            terracotta: { id:'terracotta', swatch:'#853827', main:'#1a0e0b', surface:'#281510', cardTop:'rgba(53,28,21,0.92)', cardBottom:'rgba(36,19,14,0.96)', elevated:'#4a251c', elevatedHover:'#613125', input:'rgba(26,14,11,0.85)', glow:'rgba(251,146,60,0.13)', thumb:'#613125' },
+            teal: { id:'teal', swatch:'#1a5e66', main:'#08181a', surface:'#0e2629', cardTop:'rgba(18,50,54,0.92)', cardBottom:'rgba(12,34,38,0.96)', elevated:'#18444a', elevatedHover:'#225d66', input:'rgba(8,24,26,0.85)', glow:'rgba(45,212,191,0.12)', thumb:'#225d66' },
+            espresso: { id:'espresso', swatch:'#63432f', main:'#17110d', surface:'#241b15', cardTop:'rgba(48,36,28,0.92)', cardBottom:'rgba(33,24,19,0.96)', elevated:'#423025', elevatedHover:'#574032', input:'rgba(23,17,13,0.85)', glow:'rgba(217,160,102,0.13)', thumb:'#574032' },
+            slate: { id:'slate', swatch:'#424c5c', main:'#101318', surface:'#171c24', cardTop:'rgba(32,38,48,0.92)', cardBottom:'rgba(22,26,33,0.96)', elevated:'#2b3442', elevatedHover:'#3b4659', input:'rgba(16,19,24,0.85)', glow:'rgba(148,163,184,0.14)', thumb:'#3b4659' },
+            olive: { id:'olive', swatch:'#4b5723', main:'#12150a', surface:'#1c2110', cardTop:'rgba(39,46,22,0.92)', cardBottom:'rgba(26,31,15,0.96)', elevated:'#343e1c', elevatedHover:'#465425', input:'rgba(18,21,10,0.85)', glow:'rgba(163,230,53,0.11)', thumb:'#465425' }
+        };
+
+        const STATUS_META = {
+            find: { color:'text-status-find', bg:'bg-status-find/15', border:'border-status-find/30' },
+            idea: { color:'text-status-idea', bg:'bg-status-idea/15', border:'border-status-idea/30' },
+            bought: { color:'text-status-bought', bg:'bg-status-bought/15', border:'border-status-bought/30' },
+            wrapped: { color:'text-status-wrapped', bg:'bg-status-wrapped/15', border:'border-status-wrapped/30' },
+        };
+
+        const STORAGE_KEY_EVENTS = 'mes_cadeaux_events_v2';
+        const STORAGE_KEY_THEME = 'mes_cadeaux_theme_v2';
+        const STORAGE_KEY_LANG = 'mes_cadeaux_lang_v1';
+
+        let events = [];
+        let activeThemeId = 'forest';
+        let activeLang = 'fr';
+        let activeEventId = null;
+        let filterStatus = 'all';
+        let filterOwner = null;
+        let searchQuery = '';
+        let collapsedRecipients = new Set();
+        let allCollapsed = false;
+        let deleteContext = null;
+
+        function populateLangSelects() {
+            const html = LANG_OPTIONS.map(l => `<option class="bg-[#111]" value="${l.code}">${l.label}</option>`).join('');
+            document.getElementById('langSelectHome').innerHTML = html;
+            document.getElementById('langSelectEvent').innerHTML = html;
+        }
+
+        function t(key) {
+            return (T[activeLang] && T[activeLang][key]) ?? T.fr[key] ?? key;
+        }
+        function themeName(id) {
+            return T[activeLang]?.themes?.[id] || T.fr.themes[id] || id;
+        }
+        function ownerLabel(raw) {
+            if (raw === 'Moi') return t('ownerMe');
+            if (raw === 'Conjoint(e)') return t('ownerPartner');
+            return t('ownerShared');
+        }
+        function statusLabel(st) {
+            if (st === 'find') return t('statusFind');
+            if (st === 'idea') return t('statusIdea');
+            if (st === 'bought') return t('statusBought');
+            if (st === 'wrapped') return t('statusWrapped');
+            return st;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_EVENTS);
+                events = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(events)) events = [];
+            } catch { events = []; }
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            activeThemeId = (savedTheme && THEMES[savedTheme]) ? savedTheme : 'forest';
+            const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
+            if (savedLang && T[savedLang]) activeLang = savedLang;
+            else {
+                const bl = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+                activeLang = T[bl] ? bl : 'fr';
+            }
+        }
+        function saveEvents() {
+            try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) { console.error(e); }
+        }
+
+        function applyLanguage(langId) {
+            if (!T[langId]) return;
+            activeLang = langId;
+            localStorage.setItem(STORAGE_KEY_LANG, langId);
+            document.documentElement.lang = langId;
+            document.getElementById('langSelectHome').value = langId;
+            document.getElementById('langSelectEvent').value = langId;
+
+            const setText = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+            setText('lblDashboard', 'dashboard'); setText('lblHomeTitle', 'homeTitle'); setText('lblHomeSubtitle', 'homeSubtitle');
+            setText('lblThemeBtnHome', 'theme'); setText('lblNewEventBtn', 'newEvent'); setText('lblAmbience', 'ambience');
+            setText('lblEmptyEventsTitle', 'emptyEventsTitle'); setText('lblEmptyEventsDesc', 'emptyEventsDesc'); setText('lblEmptyNewEventBtn', 'createEvent');
+            setText('lblBackToEvents', 'backToEvents'); setText('lblThemeBtnEvent', 'theme'); setText('lblAddGiftBtn', 'addGift');
+            setText('lblSpent', 'spent'); setText('lblEstimated', 'estimated'); setText('lblTarget', 'target');
+            setText('lblCardFind', 'statusFind'); setText('lblCardIdea', 'statusIdea'); setText('lblCardBought', 'statusBought'); setText('lblCardWrapped', 'statusWrapped');
+            setText('btnFilterAll', 'filterAll'); setText('btnFilterFind', 'statusFind'); setText('btnFilterIdea', 'statusIdea');
+            setText('btnFilterBought', 'statusBought'); setText('btnFilterWrapped', 'statusWrapped');
+            setText('btnOwnerMe', 'ownerMe'); setText('btnOwnerPartner', 'ownerPartner'); setText('btnOwnerShared', 'ownerShared');
+            document.getElementById('giftSearchInput').placeholder = t('searchPlaceholder');
+            setText('lblEmptyGiftsTitle', 'emptyGiftsTitle'); setText('lblEmptyGiftsDesc', 'emptyGiftsDesc'); setText('lblEmptyAddGiftBtn', 'addGift');
+            setText('lblThemeModalTitle', 'themeModalTitle'); setText('lblThemeModalDesc', 'themeModalDesc');
+            setText('lblEventName', 'folderNameLabel'); document.getElementById('eventFormName').placeholder = t('folderNamePlaceholder');
+            setText('lblEventDesc', 'folderDescLabel'); document.getElementById('eventFormDesc').placeholder = t('folderDescPlaceholder');
+            setText('lblEventBudget', 'folderBudgetLabel'); setText('lblEventColor', 'folderColorLabel'); setText('lblDeleteFolderBtn', 'deleteFolder');
+            setText('cancelEventModalBtn', 'cancel'); setText('saveEventBtn', 'save');
+            setText('lblGiftRecipient', 'recipientLabel'); document.getElementById('giftRecipient').placeholder = t('recipientPlaceholder');
+            setText('lblGiftTitle', 'giftTitleLabel'); document.getElementById('giftTitle').placeholder = t('giftTitlePlaceholder');
+            setText('lblGiftStatus', 'statusLabel'); setText('lblGiftOwner', 'ownerLabel'); setText('lblGiftPrice', 'priceLabel');
+            setText('lblGiftLink', 'linkLabel'); setText('lblGiftNotes', 'notesLabel'); document.getElementById('giftNotes').placeholder = t('notesPlaceholder');
+            setText('cancelGiftModalBtn', 'cancel'); setText('saveGiftBtn', 'save');
+            setText('cancelDeleteBtn', 'cancel'); setText('confirmDeleteBtn', 'delete');
+
+            const so = document.getElementById('giftStatus').options;
+            so[0].textContent = t('statusFind'); so[1].textContent = t('statusIdea'); so[2].textContent = t('statusBought'); so[3].textContent = t('statusWrapped');
+            const oo = document.getElementById('giftOwner').options;
+            oo[0].textContent = t('ownerMe'); oo[1].textContent = t('ownerPartner'); oo[2].textContent = t('ownerShared');
+
+            const label = document.getElementById('currentThemeNameLabel');
+            if (label) label.textContent = themeName(activeThemeId);
+
+            renderThemeSwatches();
+            if (activeEventId) renderEventView();
+            else { document.title = t('pageTitle'); renderHomeView(); }
+            lucide.createIcons();
+        }
+
+        function applyTheme(themeId) {
+            const o = THEMES[themeId] || THEMES.forest;
+            activeThemeId = o.id;
+            const r = document.documentElement;
+            r.style.setProperty('--bg-main', o.main); r.style.setProperty('--bg-surface', o.surface);
+            r.style.setProperty('--bg-card-top', o.cardTop); r.style.setProperty('--bg-card-bottom', o.cardBottom);
+            r.style.setProperty('--bg-elevated', o.elevated); r.style.setProperty('--bg-elevated-hover', o.elevatedHover);
+            r.style.setProperty('--bg-input', o.input); r.style.setProperty('--glow-accent', o.glow);
+            r.style.setProperty('--scrollbar-thumb', o.thumb);
+            localStorage.setItem(STORAGE_KEY_THEME, o.id);
+            const lbl = document.getElementById('currentThemeNameLabel');
+            if (lbl) lbl.textContent = themeName(o.id);
+            renderThemeSwatches();
+        }
+
+        function formatEuro(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString(t('locale'), { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+        }
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+        }
+        function renderLink(link) {
+            const safe = escapeHtml(link);
+            if (/^https?:\/\//i.test(link)) return `<a href="${safe}" target="_blank" rel="noopener noreferrer" class="underline hover:text-status-idea transition-colors">${escapeHtml(t('viewLink'))}</a>`;
+            return safe;
+        }
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2200);
+        }
+        function getActiveEvent() { return events.find(e => e.id === activeEventId) || null; }
+
+        function showHomeView() {
+            activeEventId = null; document.title = t('pageTitle');
+            document.getElementById('eventView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            renderHomeView(); lucide.createIcons(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function openEventView(eventId) {
+            if (!events.find(e => e.id === eventId)) return;
+            activeEventId = eventId; filterStatus = 'all'; filterOwner = null; searchQuery = '';
+            document.getElementById('giftSearchInput').value = ''; collapsedRecipients.clear(); allCollapsed = false;
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('eventView').classList.remove('hidden');
+            renderEventView(); lucide.createIcons(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderThemeSwatches() {
+            const inline = document.getElementById('inlineThemeSwatches');
+            const modalGrid = document.getElementById('themeModalGrid');
+            const list = Object.values(THEMES);
+            if (inline) {
+                inline.innerHTML = list.map(th => `<button data-pick-theme="${th.id}" title="${escapeHtml(themeName(th.id))}" class="w-6 h-6 rounded-full border border-white/25 transition-all hover:scale-110 ${activeThemeId===th.id?'theme-swatch-active':''}" style="background-color:${th.swatch};"></button>`).join('');
+                inline.querySelectorAll('[data-pick-theme]').forEach(btn => btn.addEventListener('click', () => { applyTheme(btn.dataset.pickTheme); showToast(`${t('theme')} : ${themeName(btn.dataset.pickTheme)}`); }));
+            }
+            if (modalGrid) {
+                modalGrid.innerHTML = list.map(th => `<button data-modal-theme="${th.id}" class="flex items-center gap-3 p-3 rounded-2xl border text-left transition-all hover:scale-[1.02] ${activeThemeId===th.id?'border-status-idea bg-white/10':'border-white/10 bg-black/20 hover:bg-black/35'}"><span class="w-8 h-8 rounded-full border border-white/25 shrink-0" style="background-color:${th.swatch};"></span><div class="min-w-0"><div class="text-sm font-medium text-white truncate">${escapeHtml(themeName(th.id))}</div><div class="text-[11px] text-white/50">${activeThemeId===th.id?t('active'):t('apply')}</div></div></button>`).join('');
+                modalGrid.querySelectorAll('[data-modal-theme]').forEach(btn => btn.addEventListener('click', () => { applyTheme(btn.dataset.modalTheme); showToast(`${t('theme')} : ${themeName(btn.dataset.modalTheme)}`); closeThemeModal(); }));
+            }
+        }
+        function renderEventFormColorSwatches(selectedId) {
+            const container = document.getElementById('eventFormColorSwatches');
+            const hiddenInput = document.getElementById('eventFormColor');
+            hiddenInput.value = selectedId || 'forest';
+            container.innerHTML = Object.values(THEMES).map(th => `<button type="button" data-event-color="${th.id}" title="${escapeHtml(themeName(th.id))}" class="w-7 h-7 rounded-full border border-white/25 transition-all hover:scale-110 ${hiddenInput.value===th.id?'theme-swatch-active':''}" style="background-color:${th.swatch};"></button>`).join('');
+            container.querySelectorAll('[data-event-color]').forEach(btn => btn.addEventListener('click', () => renderEventFormColorSwatches(btn.dataset.eventColor)));
+        }
+
+        function renderHomeView() {
+            const grid = document.getElementById('eventsGrid');
+            const emptyState = document.getElementById('emptyEventsState');
+            if (events.length === 0) { grid.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+            grid.innerHTML = events.map(evt => {
+                const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+                const total = gifts.length;
+                const acquired = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').length;
+                const spent = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').reduce((s, g) => s + (Number(g.price) || 0), 0);
+                const progress = total > 0 ? Math.round((acquired / total) * 100) : 0;
+                const themeColor = (THEMES[evt.color] || THEMES.forest).swatch;
+                return `<article data-open-event="${evt.id}" class="card-glass rounded-3xl p-5 cursor-pointer group relative overflow-hidden flex flex-col justify-between min-h-[195px] hover:-translate-y-1">
+                    <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color:${themeColor};"></div>
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center border border-white/15 shrink-0" style="background-color:${themeColor}55;"><i data-lucide="folder-heart" class="w-5 h-5 text-white"></i></div>
+                            <button data-edit-event-card="${evt.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <h2 class="font-serif text-2xl font-bold text-white group-hover:text-status-idea transition-colors leading-tight">${escapeHtml(evt.name)}</h2>
+                        <p class="text-xs text-muted-theme mt-1.5 line-clamp-2 min-h-[2rem]">${escapeHtml(evt.description || t('defaultFolderDesc'))}</p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-white/10">
+                        <div class="flex items-center justify-between text-xs mb-2"><span class="font-medium text-white">${T[activeLang].boughtSummary(acquired, total)}</span><span class="text-white/80">${formatEuro(spent)}${evt.targetBudget ? ` / ${formatEuro(evt.targetBudget)}` : ''}</span></div>
+                        <div class="h-2 w-full bg-black/40 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style="width:${progress}%;background-color:${themeColor};"></div></div>
+                    </div>
+                </article>`;
+            }).join('');
+            grid.querySelectorAll('[data-open-event]').forEach(card => card.addEventListener('click', (e) => { if (!e.target.closest('[data-edit-event-card]')) openEventView(card.dataset.openEvent); }));
+            grid.querySelectorAll('[data-edit-event-card]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openEventModal(btn.dataset.editEventCard); }));
+        }
+
+        function renderEventView() {
+            const evt = getActiveEvent(); if (!evt) return showHomeView();
+            document.getElementById('eventTitle').textContent = evt.name;
+            document.getElementById('eventSubtitle').textContent = evt.description || t('defaultEventSubtitle');
+            document.title = `${evt.name} - ${t('homeTitle')}`;
+            document.getElementById('eventThemeDot').style.backgroundColor = (THEMES[evt.color] || THEMES.forest).swatch;
+            const targetWrap = document.getElementById('budgetTargetWrap');
+            if (evt.targetBudget && Number(evt.targetBudget) > 0) { document.getElementById('budgetTargetText').textContent = formatEuro(evt.targetBudget); targetWrap.classList.remove('hidden'); }
+            else targetWrap.classList.add('hidden');
+            const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+            const total = gifts.length;
+            const byStatus = { find:[], idea:[], bought:[], wrapped:[] };
+            let estimated = 0, spent = 0;
+            gifts.forEach(g => {
+                const st = STATUS_META[g.status] ? g.status : 'find';
+                byStatus[st].push(g);
+                const price = Number(g.price) || 0; estimated += price;
+                if (st === 'bought' || st === 'wrapped') spent += price;
+            });
+            const acquired = byStatus.bought.length + byStatus.wrapped.length;
+            const wrapped = byStatus.wrapped.length;
+            document.getElementById('globalCountText').textContent = T[activeLang].globalBought(acquired, total);
+            document.getElementById('wrappedCountText').textContent = T[activeLang].wrappedCount(wrapped);
+            document.getElementById('budgetSpentText').textContent = formatEuro(spent);
+            document.getElementById('budgetEstimatedText').textContent = formatEuro(estimated);
+            document.getElementById('overallProgressBar').style.width = `${total > 0 ? Math.round((acquired/total)*100) : 0}%`;
+            const pct = n => total > 0 ? (n/total)*100 : 0;
+            document.getElementById('segFind').style.width = `${pct(byStatus.find.length)}%`;
+            document.getElementById('segIdea').style.width = `${pct(byStatus.idea.length)}%`;
+            document.getElementById('segBought').style.width = `${pct(byStatus.bought.length)}%`;
+            document.getElementById('segWrapped').style.width = `${pct(byStatus.wrapped.length)}%`;
+            ['find','idea','bought','wrapped'].forEach(k => {
+                const cap = k.charAt(0).toUpperCase() + k.slice(1);
+                document.getElementById(`count${cap}`).textContent = byStatus[k].length;
+                const names = [...new Set(byStatus[k].map(x => x.recipient).filter(Boolean))];
+                document.getElementById(`names${cap}`).textContent = names.length ? names.join(' · ') : t('noNamesYet');
+            });
+            renderFilterChips(); renderGiftList(gifts);
+        }
+
+        function renderFilterChips() {
+            document.querySelectorAll('.filter-status-btn').forEach(b => b.classList.toggle('chip-active', b.dataset.filterStatus === filterStatus));
+            document.querySelectorAll('.filter-owner-btn').forEach(b => b.classList.toggle('chip-active', b.dataset.filterOwner === filterOwner));
+            document.getElementById('toggleCollapseAllLabel').textContent = allCollapsed ? t('expandAll') : t('collapseAll');
+        }
+
+        function renderGiftList(allGifts) {
+            const container = document.getElementById('giftsListContainer');
+            const emptyState = document.getElementById('emptyGiftsState');
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = allGifts.filter(g => {
+                if (filterStatus !== 'all' && g.status !== filterStatus) return false;
+                if (filterOwner && g.owner !== filterOwner) return false;
+                if (q && !`${g.recipient} ${g.title} ${g.notes||''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (filtered.length === 0) { container.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+            const groups = {};
+            filtered.forEach(g => { const n = g.recipient?.trim() || t('noName'); (groups[n] = groups[n] || []).push(g); });
+            const sortedNames = Object.keys(groups).sort((a, b) => a.localeCompare(b, activeLang));
+            container.innerHTML = sortedNames.map(name => {
+                const items = groups[name];
+                const totalGroupPrice = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+                const isCollapsed = collapsedRecipients.has(name);
+                const itemsHtml = items.map(item => {
+                    const meta = STATUS_META[item.status] || STATUS_META.find;
+                    return `<div class="p-3.5 sm:p-4 rounded-2xl bg-black/25 border border-white/5 hover:border-white/15 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-sm font-medium text-white">${escapeHtml(item.title)}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full surface-elevated text-white/80 border border-white/5">${escapeHtml(ownerLabel(item.owner))}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-theme">
+                                <span class="font-medium text-white/90">${formatEuro(item.price)}</span>
+                                ${item.notes ? `<span>· ${escapeHtml(item.notes)}</span>` : ''}
+                                ${item.link ? `<span>· ${renderLink(item.link)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select data-quick-status="${item.id}" class="text-xs font-medium px-2.5 py-1.5 rounded-full border ${meta.bg} ${meta.color} ${meta.border} focus:outline-none cursor-pointer">
+                                <option class="bg-[#111] text-white" value="find" ${item.status==='find'?'selected':''}>${escapeHtml(statusLabel('find'))}</option>
+                                <option class="bg-[#111] text-white" value="idea" ${item.status==='idea'?'selected':''}>${escapeHtml(statusLabel('idea'))}</option>
+                                <option class="bg-[#111] text-white" value="bought" ${item.status==='bought'?'selected':''}>${escapeHtml(statusLabel('bought'))}</option>
+                                <option class="bg-[#111] text-white" value="wrapped" ${item.status==='wrapped'?'selected':''}>${escapeHtml(statusLabel('wrapped'))}</option>
+                            </select>
+                            <button data-edit-gift="${item.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/75 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button data-delete-gift="${item.id}" title="${escapeHtml(t('delete'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-status-wrapped"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+                return `<article class="card-glass rounded-3xl overflow-hidden">
+                    <button data-toggle-group="${escapeHtml(name)}" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors">
+                        <div class="flex items-center gap-3"><h3 class="font-serif text-xl font-bold text-white">${escapeHtml(name)}</h3><span class="text-xs px-2.5 py-0.5 rounded-full surface-elevated text-white/80">${T[activeLang].giftCount(items.length)}</span></div>
+                        <div class="flex items-center gap-3 text-sm"><span class="font-medium text-white/90">${formatEuro(totalGroupPrice)}</span><i data-lucide="${isCollapsed?'chevron-down':'chevron-up'}" class="w-4 h-4 text-white/60"></i></div>
+                    </button>
+                    <div class="px-4 pb-4 space-y-2.5 ${isCollapsed?'hidden':''}">${itemsHtml}</div>
+                </article>`;
+            }).join('');
+            container.querySelectorAll('[data-toggle-group]').forEach(btn => btn.addEventListener('click', () => {
+                const n = btn.dataset.toggleGroup;
+                if (collapsedRecipients.has(n)) collapsedRecipients.delete(n); else collapsedRecipients.add(n);
+                renderGiftList(allGifts); lucide.createIcons();
+            }));
+            container.querySelectorAll('[data-quick-status]').forEach(sel => sel.addEventListener('change', (e) => {
+                const evt = getActiveEvent(); if (!evt) return;
+                const g = evt.gifts.find(x => x.id === sel.dataset.quickStatus);
+                if (g) { g.status = e.target.value; saveEvents(); renderEventView(); lucide.createIcons(); showToast(t('toastStatusUpdated')); }
+            }));
+            container.querySelectorAll('[data-edit-gift]').forEach(btn => btn.addEventListener('click', () => openGiftModal(btn.dataset.editGift)));
+            container.querySelectorAll('[data-delete-gift]').forEach(btn => btn.addEventListener('click', () => {
+                const evt = getActiveEvent(); const g = evt?.gifts.find(x => x.id === btn.dataset.deleteGift); if (!g) return;
+                openDeleteModal('gift', g.id, t('deleteGiftConfirmTitle'), T[activeLang].deleteGiftConfirmText(g.title, g.recipient));
+            }));
+        }
+
+        const themeModal = document.getElementById('themeModal');
+        function openThemeModal() { renderThemeSwatches(); themeModal.classList.remove('hidden'); themeModal.classList.add('flex'); }
+        function closeThemeModal() { themeModal.classList.add('hidden'); themeModal.classList.remove('flex'); }
+
+        const eventModal = document.getElementById('eventModal');
+        function openEventModal(editEventId = null) {
+            document.getElementById('eventForm').reset();
+            const delBtn = document.getElementById('deleteEventFromModalBtn');
+            if (editEventId) {
+                const evt = events.find(e => e.id === editEventId); if (!evt) return;
+                document.getElementById('eventModalTitle').textContent = t('editFolderTitle');
+                document.getElementById('eventFormId').value = evt.id;
+                document.getElementById('eventFormName').value = evt.name || '';
+                document.getElementById('eventFormDesc').value = evt.description || '';
+                document.getElementById('eventFormBudget').value = evt.targetBudget ?? '';
+                renderEventFormColorSwatches(evt.color || 'forest'); delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('eventModalTitle').textContent = t('newEventTitle');
+                document.getElementById('eventFormId').value = '';
+                renderEventFormColorSwatches(activeThemeId); delBtn.classList.add('hidden');
+            }
+            eventModal.classList.remove('hidden'); eventModal.classList.add('flex'); lucide.createIcons();
+        }
+        function closeEventModal() { eventModal.classList.add('hidden'); eventModal.classList.remove('flex'); }
+
+        const giftModal = document.getElementById('giftModal');
+        function openGiftModal(editId = null) {
+            const evt = getActiveEvent(); if (!evt) return;
+            document.getElementById('giftForm').reset();
+            if (editId) {
+                const g = evt.gifts.find(x => x.id === editId); if (!g) return;
+                document.getElementById('giftModalTitle').textContent = t('editGiftTitle');
+                document.getElementById('giftId').value = g.id;
+                document.getElementById('giftRecipient').value = g.recipient || '';
+                document.getElementById('giftTitle').value = g.title || '';
+                document.getElementById('giftStatus').value = g.status || 'idea';
+                document.getElementById('giftOwner').value = g.owner || 'Commun';
+                document.getElementById('giftPrice').value = g.price ?? '';
+                document.getElementById('giftLink').value = g.link || '';
+                document.getElementById('giftNotes').value = g.notes || '';
+            } else {
+                document.getElementById('giftModalTitle').textContent = t('addGiftTitle');
+                document.getElementById('giftId').value = '';
+                document.getElementById('giftStatus').value = 'idea';
+                document.getElementById('giftOwner').value = 'Commun';
+            }
+            giftModal.classList.remove('hidden'); giftModal.classList.add('flex');
+        }
+        function closeGiftModal() { giftModal.classList.add('hidden'); giftModal.classList.remove('flex'); }
+
+        const deleteModal = document.getElementById('deleteModal');
+        function openDeleteModal(type, id, title, text) {
+            deleteContext = { type, id };
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalText').textContent = text;
+            deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
+        }
+        function closeDeleteModal() { deleteContext = null; deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); }
+
+        document.getElementById('langSelectHome').addEventListener('change', (e) => applyLanguage(e.target.value));
+        document.getElementById('langSelectEvent').addEventListener('change', (e) => applyLanguage(e.target.value));
+        document.getElementById('openThemeModalHomeBtn').addEventListener('click', openThemeModal);
+        document.getElementById('openThemeModalEventBtn').addEventListener('click', openThemeModal);
+        document.getElementById('closeThemeModalBtn').addEventListener('click', closeThemeModal);
+        document.getElementById('openNewEventModalBtn').addEventListener('click', () => openEventModal());
+        document.getElementById('emptyNewEventBtn').addEventListener('click', () => openEventModal());
+        document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
+        document.getElementById('cancelEventModalBtn').addEventListener('click', closeEventModal);
+
+        document.getElementById('eventForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('eventFormId').value;
+            const name = document.getElementById('eventFormName').value.trim();
+            const description = document.getElementById('eventFormDesc').value.trim();
+            const targetBudget = Number(document.getElementById('eventFormBudget').value) || 0;
+            const color = document.getElementById('eventFormColor').value || 'forest';
+            if (id) {
+                const evt = events.find(x => x.id === id);
+                if (evt) { evt.name = name; evt.description = description; evt.targetBudget = targetBudget; evt.color = color; showToast(t('toastFolderUpdated')); }
+            } else {
+                events.unshift({ id:'evt-'+Date.now(), name, description, targetBudget, color, gifts:[] });
+                showToast(t('toastFolderCreated'));
+            }
+            saveEvents(); closeEventModal();
+            if (activeEventId) renderEventView(); else renderHomeView();
+            lucide.createIcons();
+        });
+        document.getElementById('deleteEventFromModalBtn').addEventListener('click', () => {
+            const evt = events.find(x => x.id === document.getElementById('eventFormId').value); if (!evt) return;
+            closeEventModal(); openDeleteModal('event', evt.id, t('deleteFolderConfirmTitle'), T[activeLang].deleteFolderConfirmText(evt.name));
+        });
+        document.getElementById('backToHomeBtn').addEventListener('click', showHomeView);
+        document.getElementById('editEventSettingsBtn').addEventListener('click', () => { if (activeEventId) openEventModal(activeEventId); });
+        document.getElementById('openAddGiftModalBtn').addEventListener('click', () => openGiftModal());
+        document.getElementById('emptyAddGiftBtn').addEventListener('click', () => openGiftModal());
+        document.getElementById('closeGiftModalBtn').addEventListener('click', closeGiftModal);
+        document.getElementById('cancelGiftModalBtn').addEventListener('click', closeGiftModal);
+
+        document.getElementById('giftForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const evt = getActiveEvent(); if (!evt) return;
+            const id = document.getElementById('giftId').value;
+            const data = {
+                recipient: document.getElementById('giftRecipient').value.trim(),
+                title: document.getElementById('giftTitle').value.trim(),
+                status: document.getElementById('giftStatus').value,
+                owner: document.getElementById('giftOwner').value,
+                price: Number(document.getElementById('giftPrice').value) || 0,
+                link: document.getElementById('giftLink').value.trim(),
+                notes: document.getElementById('giftNotes').value.trim(),
+            };
+            if (id) { const idx = evt.gifts.findIndex(g => g.id === id); if (idx > -1) evt.gifts[idx] = { ...evt.gifts[idx], ...data }; showToast(t('toastGiftUpdated')); }
+            else { evt.gifts.push({ id:'g-'+Date.now(), ...data }); showToast(t('toastGiftAdded')); }
+            saveEvents(); closeGiftModal(); renderEventView(); lucide.createIcons();
+        });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (!deleteContext) return;
+            if (deleteContext.type === 'gift') {
+                const evt = getActiveEvent();
+                if (evt) { evt.gifts = evt.gifts.filter(g => g.id !== deleteContext.id); saveEvents(); renderEventView(); showToast(t('toastGiftDeleted')); }
+            } else if (deleteContext.type === 'event') {
+                events = events.filter(e => e.id !== deleteContext.id); saveEvents(); showHomeView(); showToast(t('toastFolderDeleted'));
+            }
+            closeDeleteModal(); lucide.createIcons();
+        });
+        document.querySelectorAll('.summary-card').forEach(c => c.addEventListener('click', () => {
+            const st = c.dataset.statusCard; filterStatus = (filterStatus === st) ? 'all' : st; renderEventView(); lucide.createIcons();
+        }));
+        document.querySelectorAll('.filter-status-btn').forEach(b => b.addEventListener('click', () => {
+            filterStatus = b.dataset.filterStatus; renderEventView(); lucide.createIcons();
+        }));
+        document.querySelectorAll('.filter-owner-btn').forEach(b => b.addEventListener('click', () => {
+            const ow = b.dataset.filterOwner; filterOwner = (filterOwner === ow) ? null : ow; renderEventView(); lucide.createIcons();
+        }));
+        document.getElementById('giftSearchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value; const evt = getActiveEvent(); if (evt) { renderGiftList(evt.gifts); lucide.createIcons(); }
+        });
+        document.getElementById('toggleCollapseAllBtn').addEventListener('click', () => {
+            const evt = getActiveEvent(); if (!evt) return;
+            allCollapsed = !allCollapsed; collapsedRecipients.clear();
+            if (allCollapsed) evt.gifts.forEach(g => collapsedRecipients.add(g.recipient?.trim() || t('noName')));
+            renderFilterChips(); renderGiftList(evt.gifts); lucide.createIcons();
+        });
+
+        populateLangSelects();
+        loadState();
+        applyTheme(activeThemeId);
+        applyLanguage(activeLang);
+    </script>
+</body>
+</html>'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("Generated index.html successfully. Size:", len(html_code), "bytes")
