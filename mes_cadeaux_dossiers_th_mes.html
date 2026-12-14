@@ -310,4 +310,636 @@
                     <div id="eventFormColorSwatches" class="flex flex-wrap gap-2.5"></div>
                     <input type="hidden" id="eventFormColor" value="forest">
                 </div>
-                <div class="flex items-
+                <div class="flex items-center justify-between pt-3">
+                    <button type="button" id="deleteEventFromModalBtn" class="hidden text-xs font-medium text-status-wrapped hover:underline inline-flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span id="lblDeleteFolderBtn">Supprimer ce dossier</span>
+                    </button>
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button type="button" id="cancelEventModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                        <button type="submit" id="saveEventBtn" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="giftModalTitle" class="font-serif text-2xl font-bold text-white">Ajouter un cadeau</h2>
+                <button id="closeGiftModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="giftForm" class="space-y-4">
+                <input type="hidden" id="giftId">
+                <div>
+                    <label id="lblGiftRecipient" for="giftRecipient" class="block text-xs font-medium text-white/80 mb-1.5">Destinataire (prénom) *</label>
+                    <input id="giftRecipient" type="text" required placeholder="Ex: Camille, Julien..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblGiftTitle" for="giftTitle" class="block text-xs font-medium text-white/80 mb-1.5">Idée de cadeau / description *</label>
+                    <input id="giftTitle" type="text" required placeholder="Ex: Roman graphique, Pull en laine..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label id="lblGiftStatus" for="giftStatus" class="block text-xs font-medium text-white/80 mb-1.5">Statut</label>
+                        <select id="giftStatus" class="surface-input w-full px-3.5 py-2.5 rounded-xl">
+                            <option class="bg-[#111]" value="idea" selected>Idée</option>
+                            <option class="bg-[#111]" value="find">À trouver</option>
+                            <option class="bg-[#111]" value="bought">Acheté</option>
+                            <option class="bg-[#111]" value="wrapped">Emballé</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="lblGiftPrice" for="giftPrice" class="block text-xs font-medium text-white/80 mb-1.5">Prix estimé / réel (€)</label>
+                        <input id="giftPrice" type="number" step="0.01" min="0" placeholder="0" class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                    </div>
+                </div>
+                <div>
+                    <label id="lblGiftLink" for="giftLink" class="block text-xs font-medium text-white/80 mb-1.5">Lien / Boutique (optionnel)</label>
+                    <input id="giftLink" type="text" placeholder="https://..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+                <div>
+                    <label id="lblGiftNotes" for="giftNotes" class="block text-xs font-medium text-white/80 mb-1.5">Notes (optionnel)</label>
+                    <textarea id="giftNotes" rows="2" placeholder="Taille, couleur, préférence..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30 resize-none"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" id="cancelGiftModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                    <button type="submit" id="saveGiftBtn" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="card-glass w-full max-w-sm rounded-3xl p-6 border border-white/15 text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-status-wrapped/15 text-status-wrapped flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 id="deleteModalTitle" class="font-serif text-xl font-bold text-white mb-2">Confirmer la suppression</h3>
+            <p id="deleteModalText" class="text-sm text-muted-theme mb-6">Cette action est définitive.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="cancelDeleteBtn" class="surface-elevated px-5 py-2 rounded-full text-sm font-medium text-white/90">Annuler</button>
+                <button id="confirmDeleteBtn" class="px-5 py-2 rounded-full text-sm font-semibold bg-status-wrapped hover:bg-rose-500 text-white">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="surface-elevated px-4 py-2.5 rounded-full border border-white/15 text-white text-xs font-medium shadow-2xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Enregistré</span>
+        </div>
+    </div>
+
+    <script>
+        const LANG_OPTIONS = [
+            { code: 'fr', label: '🇫🇷 Français (FR)' },
+            { code: 'en', label: '🇬🇧 English (EN)' },
+        ];
+
+        const T = {
+            fr: {
+                pageTitle:"Mes Cadeaux - Suivi & Dossiers d'événements", locale:'fr-FR', dashboard:'Tableau de bord', homeTitle:'Mes Événements',
+                homeSubtitle:'Organisez vos idées et achats de cadeaux par dossier. Chaque modification est sauvegardée automatiquement sur cet appareil.',
+                theme:'Thème', newEvent:'Nouvel événement', ambience:'Ambiance', emptyEventsTitle:"Aucun dossier d'événement",
+                emptyEventsDesc:'Créez votre premier dossier pour commencer à suivre vos cadeaux.', createEvent:'Créer un événement',
+                backToEvents:'Retour aux événements', addGift:'Ajouter un cadeau', defaultEventSubtitle:'Suivi des idées, achats et emballages.',
+                defaultFolderDesc:'Dossier de cadeaux', spent:'Dépensé', estimated:'Estimé', target:'Objectif',
+                statusFind:'À trouver', statusIdea:'Idée', statusBought:'Acheté', statusWrapped:'Emballé', filterAll:'Tous',
+                collapseAll:'Tout replier', expandAll:'Tout déplier',
+                searchPlaceholder:'Rechercher un prénom ou un cadeau...', emptyGiftsTitle:'Aucun cadeau affiché',
+                emptyGiftsDesc:'Essayez de modifier vos filtres ou ajoutez une nouvelle idée de cadeau.', noName:'Sans nom', noNamesYet:'Aucun prénom',
+                themeModalTitle:'Couleur de fond', themeModalDesc:'Choisissez votre nuance sombre préférée parmi 10 thèmes.',
+                active:'Actif', apply:'Appliquer', editFolderTitle:'Modifier le dossier', newEventTitle:'Nouvel événement',
+                folderNameLabel:'Nom du dossier *', folderNamePlaceholder:'Ex: Noël 2026, Anniversaires...', folderDescLabel:'Description ou date (optionnel)',
+                folderDescPlaceholder:'Ex: Décembre 2026', folderBudgetLabel:'Budget cible (€)', folderColorLabel:'Couleur du dossier',
+                deleteFolder:'Supprimer ce dossier', cancel:'Annuler', save:'Enregistrer', delete:'Supprimer',
+                editGiftTitle:'Modifier le cadeau', addGiftTitle:'Ajouter un cadeau', recipientLabel:'Destinataire (prénom) *',
+                recipientPlaceholder:'Ex: Camille, Julien...', giftTitleLabel:'Idée de cadeau / description *',
+                giftTitlePlaceholder:'Ex: Roman graphique, Pull en laine...', statusLabel:'Statut',
+                priceLabel:'Prix estimé / réel (€)', linkLabel:'Lien / Boutique (optionnel)', notesLabel:'Notes (optionnel)',
+                notesPlaceholder:'Taille, couleur, préférence...', viewLink:'Voir le lien', edit:'Modifier',
+                toastSaved:'Enregistré', toastStatusUpdated:'Statut mis à jour', toastFolderUpdated:'Dossier mis à jour',
+                toastFolderCreated:'Nouveau dossier créé', toastFolderDeleted:'Dossier supprimé', toastGiftUpdated:'Cadeau mis à jour',
+                toastGiftAdded:'Cadeau ajouté', toastGiftDeleted:'Cadeau supprimé',
+                deleteGiftConfirmTitle:'Supprimer ce cadeau ?', deleteGiftConfirmText:(t,r)=>`Supprimer « ${t} » pour ${r} ?`,
+                deleteFolderConfirmTitle:'Supprimer ce dossier ?', deleteFolderConfirmText:(n)=>`Le dossier « ${n} » et tous ses cadeaux seront supprimés.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} acheté${a>1?'s':''}`, globalBought:(a,tot)=>`${a} / ${tot} cadeau${tot>1?'x':''} acheté${a>1?'s':''}`,
+                wrappedCount:(n)=>`${n} emballé${n>1?'s':''}`, giftCount:(n)=>`${n} cadeau${n>1?'x':''}`,
+                themes:{forest:'Vert sapin',midnight:'Bleu nuit',burntOrange:'Orange brûlé',burgundy:'Bordeaux',plum:'Prune',terracotta:'Terre cuite',teal:'Bleu canard',espresso:'Chocolat',slate:'Ardoise',olive:'Olive foncé'}
+            },
+            en: {
+                pageTitle:'My Gifts - Tracker & Event Folders', locale:'en-US', dashboard:'Dashboard', homeTitle:'My Events',
+                homeSubtitle:'Organize your gift ideas and purchases by folder. Every change is automatically saved on this device.',
+                theme:'Theme', newEvent:'New event', ambience:'Theme', emptyEventsTitle:'No event folders yet',
+                emptyEventsDesc:'Create your first folder to start tracking gifts.', createEvent:'Create an event',
+                backToEvents:'Back to events', addGift:'Add gift', defaultEventSubtitle:'Track ideas, purchases and wrapping.',
+                defaultFolderDesc:'Gift folder', spent:'Spent', estimated:'Estimated', target:'Target',
+                statusFind:'To find', statusIdea:'Idea', statusBought:'Bought', statusWrapped:'Wrapped', filterAll:'All',
+                collapseAll:'Collapse all', expandAll:'Expand all',
+                searchPlaceholder:'Search a name or gift...', emptyGiftsTitle:'No gifts displayed',
+                emptyGiftsDesc:'Try changing your filters or add a new gift idea.', noName:'Unnamed', noNamesYet:'No names yet',
+                themeModalTitle:'Background color', themeModalDesc:'Choose your favorite dark shade among 10 themes.',
+                active:'Active', apply:'Apply', editFolderTitle:'Edit folder', newEventTitle:'New event',
+                folderNameLabel:'Folder name *', folderNamePlaceholder:'E.g. Christmas 2026, Birthdays...', folderDescLabel:'Description or date (optional)',
+                folderDescPlaceholder:'E.g. December 2026', folderBudgetLabel:'Target budget (€)', folderColorLabel:'Folder color',
+                deleteFolder:'Delete this folder', cancel:'Cancel', save:'Save', delete:'Delete',
+                editGiftTitle:'Edit gift', addGiftTitle:'Add gift', recipientLabel:'Recipient (name) *',
+                recipientPlaceholder:'E.g. Emma, Liam...', giftTitleLabel:'Gift idea / description *', giftTitlePlaceholder:'E.g. Graphic novel, Wool sweater...',
+                statusLabel:'Status',
+                priceLabel:'Estimated / actual price (€)', linkLabel:'Link / Shop (optional)', notesLabel:'Notes (optional)',
+                notesPlaceholder:'Size, color, preference...', viewLink:'View link', edit:'Edit',
+                toastSaved:'Saved', toastStatusUpdated:'Status updated', toastFolderUpdated:'Folder updated',
+                toastFolderCreated:'New folder created', toastFolderDeleted:'Folder deleted', toastGiftUpdated:'Gift updated',
+                toastGiftAdded:'Gift added', toastGiftDeleted:'Gift deleted',
+                deleteGiftConfirmTitle:'Delete this gift?', deleteGiftConfirmText:(t,r)=>`Delete "${t}" for ${r}?`,
+                deleteFolderConfirmTitle:'Delete this folder?', deleteFolderConfirmText:(n)=>`Folder "${n}" and all its gifts will be deleted.`,
+                boughtSummary:(a,tot)=>`${a} / ${tot} bought`, globalBought:(a,tot)=>`${a} / ${tot} gift${tot!==1?'s':''} bought`,
+                wrappedCount:(n)=>`${n} wrapped`, giftCount:(n)=>`${n} gift${n!==1?'s':''}`,
+                themes:{forest:'Pine green',midnight:'Midnight blue',burntOrange:'Burnt orange',burgundy:'Burgundy',plum:'Plum',terracotta:'Terracotta',teal:'Teal',espresso:'Espresso',slate:'Slate',olive:'Dark olive'}
+            }
+        };
+
+        const THEMES = {
+            forest: { id:'forest', swatch:'#1e523e', main:'#0a1914', surface:'#0f241c', cardTop:'rgba(22,51,40,0.92)', cardBottom:'rgba(15,36,28,0.96)', elevated:'#1e4235', elevatedHover:'#2a5a48', input:'rgba(10,25,20,0.85)', glow:'rgba(229,169,60,0.12)', thumb:'#2a5a48' },
+            midnight: { id:'midnight', swatch:'#234475', main:'#0a1220', surface:'#101d32', cardTop:'rgba(22,39,66,0.92)', cardBottom:'rgba(14,26,46,0.96)', elevated:'#1f365c', elevatedHover:'#2a4778', input:'rgba(10,18,32,0.85)', glow:'rgba(96,165,250,0.14)', thumb:'#2a4778' },
+            burntOrange: { id:'burntOrange', swatch:'#8f4419', main:'#1c1008', surface:'#29170c', cardTop:'rgba(54,30,15,0.92)', cardBottom:'rgba(38,21,10,0.96)', elevated:'#4a2813', elevatedHover:'#613418', input:'rgba(28,16,8,0.85)', glow:'rgba(245,158,11,0.14)', thumb:'#613418' },
+            burgundy: { id:'burgundy', swatch:'#752236', main:'#1b0b10', surface:'#291018', cardTop:'rgba(54,21,32,0.92)', cardBottom:'rgba(36,14,22,0.96)', elevated:'#4a1d2c', elevatedHover:'#63263b', input:'rgba(27,11,16,0.85)', glow:'rgba(244,91,105,0.14)', thumb:'#63263b' },
+            plum: { id:'plum', swatch:'#572f75', main:'#150d1d', surface:'#20142c', cardTop:'rgba(43,27,59,0.92)', cardBottom:'rgba(29,18,41,0.96)', elevated:'#3b2452', elevatedHover:'#4f316d', input:'rgba(21,13,29,0.85)', glow:'rgba(192,132,252,0.14)', thumb:'#4f316d' },
+            terracotta: { id:'terracotta', swatch:'#853827', main:'#1a0e0b', surface:'#281510', cardTop:'rgba(53,28,21,0.92)', cardBottom:'rgba(36,19,14,0.96)', elevated:'#4a251c', elevatedHover:'#613125', input:'rgba(26,14,11,0.85)', glow:'rgba(251,146,60,0.13)', thumb:'#613125' },
+            teal: { id:'teal', swatch:'#1a5e66', main:'#08181a', surface:'#0e2629', cardTop:'rgba(18,50,54,0.92)', cardBottom:'rgba(12,34,38,0.96)', elevated:'#18444a', elevatedHover:'#225d66', input:'rgba(8,24,26,0.85)', glow:'rgba(45,212,191,0.12)', thumb:'#225d66' },
+            espresso: { id:'espresso', swatch:'#63432f', main:'#17110d', surface:'#241b15', cardTop:'rgba(48,36,28,0.92)', cardBottom:'rgba(33,24,19,0.96)', elevated:'#423025', elevatedHover:'#574032', input:'rgba(23,17,13,0.85)', glow:'rgba(217,160,102,0.13)', thumb:'#574032' },
+            slate: { id:'slate', swatch:'#424c5c', main:'#101318', surface:'#171c24', cardTop:'rgba(32,38,48,0.92)', cardBottom:'rgba(22,26,33,0.96)', elevated:'#2b3442', elevatedHover:'#3b4659', input:'rgba(16,19,24,0.85)', glow:'rgba(148,163,184,0.14)', thumb:'#3b4659' },
+            olive: { id:'olive', swatch:'#4b5723', main:'#12150a', surface:'#1c2110', cardTop:'rgba(39,46,22,0.92)', cardBottom:'rgba(26,31,15,0.96)', elevated:'#343e1c', elevatedHover:'#465425', input:'rgba(18,21,10,0.85)', glow:'rgba(163,230,53,0.11)', thumb:'#465425' }
+        };
+
+        const STATUS_META = {
+            idea: { color:'text-status-idea', bg:'bg-status-idea/15', border:'border-status-idea/30' },
+            find: { color:'text-status-find', bg:'bg-status-find/15', border:'border-status-find/30' },
+            bought: { color:'text-status-bought', bg:'bg-status-bought/15', border:'border-status-bought/30' },
+            wrapped: { color:'text-status-wrapped', bg:'bg-status-wrapped/15', border:'border-status-wrapped/30' },
+        };
+
+        const STORAGE_KEY_EVENTS = 'mes_cadeaux_events_v2';
+        const STORAGE_KEY_THEME = 'mes_cadeaux_theme_v2';
+        const STORAGE_KEY_LANG = 'mes_cadeaux_lang_v1';
+
+        let events = [];
+        let activeThemeId = 'forest';
+        let activeLang = 'fr';
+        let activeEventId = null;
+        let filterStatus = 'all';
+        let searchQuery = '';
+        let collapsedRecipients = new Set();
+        let allCollapsed = false;
+        let deleteContext = null;
+
+        function populateLangSelects() {
+            const html = LANG_OPTIONS.map(l => `<option class="bg-[#111]" value="${l.code}">${l.label}</option>`).join('');
+            document.getElementById('langSelectHome').innerHTML = html;
+            document.getElementById('langSelectEvent').innerHTML = html;
+        }
+
+        function t(key) {
+            return (T[activeLang] && T[activeLang][key]) ?? T.fr[key] ?? key;
+        }
+        function themeName(id) {
+            return T[activeLang]?.themes?.[id] || T.fr.themes[id] || id;
+        }
+        function statusLabel(st) {
+            if (st === 'idea') return t('statusIdea');
+            if (st === 'find') return t('statusFind');
+            if (st === 'bought') return t('statusBought');
+            if (st === 'wrapped') return t('statusWrapped');
+            return st;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_EVENTS);
+                events = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(events)) events = [];
+            } catch { events = []; }
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            activeThemeId = (savedTheme && THEMES[savedTheme]) ? savedTheme : 'forest';
+            const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
+            if (savedLang && T[savedLang]) activeLang = savedLang;
+            else {
+                const bl = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+                activeLang = T[bl] ? bl : 'fr';
+            }
+        }
+        function saveEvents() {
+            try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) { console.error(e); }
+        }
+
+        function applyLanguage(langId) {
+            if (!T[langId]) langId = 'fr';
+            activeLang = langId;
+            localStorage.setItem(STORAGE_KEY_LANG, langId);
+            document.documentElement.lang = langId;
+            document.getElementById('langSelectHome').value = langId;
+            document.getElementById('langSelectEvent').value = langId;
+
+            const setText = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+            setText('lblDashboard', 'dashboard'); setText('lblHomeTitle', 'homeTitle'); setText('lblHomeSubtitle', 'homeSubtitle');
+            setText('lblThemeBtnHome', 'theme'); setText('lblNewEventBtn', 'newEvent'); setText('lblAmbience', 'ambience');
+            setText('lblEmptyEventsTitle', 'emptyEventsTitle'); setText('lblEmptyEventsDesc', 'emptyEventsDesc'); setText('lblEmptyNewEventBtn', 'createEvent');
+            setText('lblBackToEvents', 'backToEvents'); setText('lblThemeBtnEvent', 'theme'); setText('lblAddGiftBtn', 'addGift');
+            setText('lblSpent', 'spent'); setText('lblEstimated', 'estimated'); setText('lblTarget', 'target');
+            setText('lblCardIdea', 'statusIdea'); setText('lblCardFind', 'statusFind'); setText('lblCardBought', 'statusBought'); setText('lblCardWrapped', 'statusWrapped');
+            setText('btnFilterAll', 'filterAll'); setText('btnFilterIdea', 'statusIdea'); setText('btnFilterFind', 'statusFind');
+            setText('btnFilterBought', 'statusBought'); setText('btnFilterWrapped', 'statusWrapped');
+            document.getElementById('giftSearchInput').placeholder = t('searchPlaceholder');
+            setText('lblEmptyGiftsTitle', 'emptyGiftsTitle'); setText('lblEmptyGiftsDesc', 'emptyGiftsDesc'); setText('lblEmptyAddGiftBtn', 'addGift');
+            setText('lblThemeModalTitle', 'themeModalTitle'); setText('lblThemeModalDesc', 'themeModalDesc');
+            setText('lblEventName', 'folderNameLabel'); document.getElementById('eventFormName').placeholder = t('folderNamePlaceholder');
+            setText('lblEventDesc', 'folderDescLabel'); document.getElementById('eventFormDesc').placeholder = t('folderDescPlaceholder');
+            setText('lblEventBudget', 'folderBudgetLabel'); setText('lblEventColor', 'folderColorLabel'); setText('lblDeleteFolderBtn', 'deleteFolder');
+            setText('cancelEventModalBtn', 'cancel'); setText('saveEventBtn', 'save');
+            setText('lblGiftRecipient', 'recipientLabel'); document.getElementById('giftRecipient').placeholder = t('recipientPlaceholder');
+            setText('lblGiftTitle', 'giftTitleLabel'); document.getElementById('giftTitle').placeholder = t('giftTitlePlaceholder');
+            setText('lblGiftStatus', 'statusLabel'); setText('lblGiftPrice', 'priceLabel');
+            setText('lblGiftLink', 'linkLabel'); setText('lblGiftNotes', 'notesLabel'); document.getElementById('giftNotes').placeholder = t('notesPlaceholder');
+            setText('cancelGiftModalBtn', 'cancel'); setText('saveGiftBtn', 'save');
+            setText('cancelDeleteBtn', 'cancel'); setText('confirmDeleteBtn', 'delete');
+
+            const so = document.getElementById('giftStatus').options;
+            so[0].textContent = t('statusIdea'); so[1].textContent = t('statusFind'); so[2].textContent = t('statusBought'); so[3].textContent = t('statusWrapped');
+
+            const label = document.getElementById('currentThemeNameLabel');
+            if (label) label.textContent = themeName(activeThemeId);
+
+            renderThemeSwatches();
+            if (activeEventId) renderEventView();
+            else { document.title = t('pageTitle'); renderHomeView(); }
+            lucide.createIcons();
+        }
+
+        function applyTheme(themeId) {
+            const o = THEMES[themeId] || THEMES.forest;
+            activeThemeId = o.id;
+            const r = document.documentElement;
+            r.style.setProperty('--bg-main', o.main); r.style.setProperty('--bg-surface', o.surface);
+            r.style.setProperty('--bg-card-top', o.cardTop); r.style.setProperty('--bg-card-bottom', o.cardBottom);
+            r.style.setProperty('--bg-elevated', o.elevated); r.style.setProperty('--bg-elevated-hover', o.elevatedHover);
+            r.style.setProperty('--bg-input', o.input); r.style.setProperty('--glow-accent', o.glow);
+            r.style.setProperty('--scrollbar-thumb', o.thumb);
+            localStorage.setItem(STORAGE_KEY_THEME, o.id);
+            const lbl = document.getElementById('currentThemeNameLabel');
+            if (lbl) lbl.textContent = themeName(o.id);
+            renderThemeSwatches();
+        }
+
+        function formatEuro(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString(t('locale'), { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+        }
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+        }
+        function renderLink(link) {
+            const safe = escapeHtml(link);
+            if (/^https?:\/\//i.test(link)) return `<a href="${safe}" target="_blank" rel="noopener noreferrer" class="underline hover:text-status-idea transition-colors">${escapeHtml(t('viewLink'))}</a>`;
+            return safe;
+        }
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2200);
+        }
+        function getActiveEvent() { return events.find(e => e.id === activeEventId) || null; }
+
+        function showHomeView() {
+            activeEventId = null; document.title = t('pageTitle');
+            document.getElementById('eventView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            renderHomeView(); lucide.createIcons(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function openEventView(eventId) {
+            if (!events.find(e => e.id === eventId)) return;
+            activeEventId = eventId; filterStatus = 'all'; searchQuery = '';
+            document.getElementById('giftSearchInput').value = ''; collapsedRecipients.clear(); allCollapsed = false;
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('eventView').classList.remove('hidden');
+            renderEventView(); lucide.createIcons(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderThemeSwatches() {
+            const inline = document.getElementById('inlineThemeSwatches');
+            const modalGrid = document.getElementById('themeModalGrid');
+            const list = Object.values(THEMES);
+            if (inline) {
+                inline.innerHTML = list.map(th => `<button data-pick-theme="${th.id}" title="${escapeHtml(themeName(th.id))}" class="w-6 h-6 rounded-full border border-white/25 transition-all hover:scale-110 ${activeThemeId===th.id?'theme-swatch-active':''}" style="background-color:${th.swatch};"></button>`).join('');
+                inline.querySelectorAll('[data-pick-theme]').forEach(btn => btn.addEventListener('click', () => { applyTheme(btn.dataset.pickTheme); showToast(`${t('theme')} : ${themeName(btn.dataset.pickTheme)}`); }));
+            }
+            if (modalGrid) {
+                modalGrid.innerHTML = list.map(th => `<button data-modal-theme="${th.id}" class="flex items-center gap-3 p-3 rounded-2xl border text-left transition-all hover:scale-[1.02] ${activeThemeId===th.id?'border-status-idea bg-white/10':'border-white/10 bg-black/20 hover:bg-black/35'}"><span class="w-8 h-8 rounded-full border border-white/25 shrink-0" style="background-color:${th.swatch};"></span><div class="min-w-0"><div class="text-sm font-medium text-white truncate">${escapeHtml(themeName(th.id))}</div><div class="text-[11px] text-white/50">${activeThemeId===th.id?t('active'):t('apply')}</div></div></button>`).join('');
+                modalGrid.querySelectorAll('[data-modal-theme]').forEach(btn => btn.addEventListener('click', () => { applyTheme(btn.dataset.modalTheme); showToast(`${t('theme')} : ${themeName(btn.dataset.modalTheme)}`); closeThemeModal(); }));
+            }
+        }
+        function renderEventFormColorSwatches(selectedId) {
+            const container = document.getElementById('eventFormColorSwatches');
+            const hiddenInput = document.getElementById('eventFormColor');
+            hiddenInput.value = selectedId || 'forest';
+            container.innerHTML = Object.values(THEMES).map(th => `<button type="button" data-event-color="${th.id}" title="${escapeHtml(themeName(th.id))}" class="w-7 h-7 rounded-full border border-white/25 transition-all hover:scale-110 ${hiddenInput.value===th.id?'theme-swatch-active':''}" style="background-color:${th.swatch};"></button>`).join('');
+            container.querySelectorAll('[data-event-color]').forEach(btn => btn.addEventListener('click', () => renderEventFormColorSwatches(btn.dataset.eventColor)));
+        }
+
+        function renderHomeView() {
+            const grid = document.getElementById('eventsGrid');
+            const emptyState = document.getElementById('emptyEventsState');
+            if (events.length === 0) { grid.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+            grid.innerHTML = events.map(evt => {
+                const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+                const total = gifts.length;
+                const acquired = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').length;
+                const spent = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').reduce((s, g) => s + (Number(g.price) || 0), 0);
+                const progress = total > 0 ? Math.round((acquired / total) * 100) : 0;
+                const themeColor = (THEMES[evt.color] || THEMES.forest).swatch;
+                return `<article data-open-event="${evt.id}" class="card-glass rounded-3xl p-5 cursor-pointer group relative overflow-hidden flex flex-col justify-between min-h-[195px] hover:-translate-y-1">
+                    <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color:${themeColor};"></div>
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center border border-white/15 shrink-0" style="background-color:${themeColor}55;"><i data-lucide="folder-heart" class="w-5 h-5 text-white"></i></div>
+                            <button data-edit-event-card="${evt.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <h2 class="font-serif text-2xl font-bold text-white group-hover:text-status-idea transition-colors leading-tight">${escapeHtml(evt.name)}</h2>
+                        <p class="text-xs text-muted-theme mt-1.5 line-clamp-2 min-h-[2rem]">${escapeHtml(evt.description || t('defaultFolderDesc'))}</p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-white/10">
+                        <div class="flex items-center justify-between text-xs mb-2"><span class="font-medium text-white">${T[activeLang].boughtSummary(acquired, total)}</span><span class="text-white/80">${formatEuro(spent)}${evt.targetBudget ? ` / ${formatEuro(evt.targetBudget)}` : ''}</span></div>
+                        <div class="h-2 w-full bg-black/40 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style="width:${progress}%;background-color:${themeColor};"></div></div>
+                    </div>
+                </article>`;
+            }).join('');
+            grid.querySelectorAll('[data-open-event]').forEach(card => card.addEventListener('click', (e) => { if (!e.target.closest('[data-edit-event-card]')) openEventView(card.dataset.openEvent); }));
+            grid.querySelectorAll('[data-edit-event-card]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openEventModal(btn.dataset.editEventCard); }));
+        }
+
+        function renderEventView() {
+            const evt = getActiveEvent(); if (!evt) return showHomeView();
+            document.getElementById('eventTitle').textContent = evt.name;
+            document.getElementById('eventSubtitle').textContent = evt.description || t('defaultEventSubtitle');
+            document.title = `${evt.name} - ${t('homeTitle')}`;
+            document.getElementById('eventThemeDot').style.backgroundColor = (THEMES[evt.color] || THEMES.forest).swatch;
+            const targetWrap = document.getElementById('budgetTargetWrap');
+            if (evt.targetBudget && Number(evt.targetBudget) > 0) { document.getElementById('budgetTargetText').textContent = formatEuro(evt.targetBudget); targetWrap.classList.remove('hidden'); }
+            else targetWrap.classList.add('hidden');
+            const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+            const total = gifts.length;
+            const byStatus = { idea:[], find:[], bought:[], wrapped:[] };
+            let estimated = 0, spent = 0;
+            gifts.forEach(g => {
+                const st = STATUS_META[g.status] ? g.status : 'idea';
+                byStatus[st].push(g);
+                const price = Number(g.price) || 0; estimated += price;
+                if (st === 'bought' || st === 'wrapped') spent += price;
+            });
+            const acquired = byStatus.bought.length + byStatus.wrapped.length;
+            const wrapped = byStatus.wrapped.length;
+            document.getElementById('globalCountText').textContent = T[activeLang].globalBought(acquired, total);
+            document.getElementById('wrappedCountText').textContent = T[activeLang].wrappedCount(wrapped);
+            document.getElementById('budgetSpentText').textContent = formatEuro(spent);
+            document.getElementById('budgetEstimatedText').textContent = formatEuro(estimated);
+            document.getElementById('overallProgressBar').style.width = `${total > 0 ? Math.round((acquired/total)*100) : 0}%`;
+            const pct = n => total > 0 ? (n/total)*100 : 0;
+            document.getElementById('segIdea').style.width = `${pct(byStatus.idea.length)}%`;
+            document.getElementById('segFind').style.width = `${pct(byStatus.find.length)}%`;
+            document.getElementById('segBought').style.width = `${pct(byStatus.bought.length)}%`;
+            document.getElementById('segWrapped').style.width = `${pct(byStatus.wrapped.length)}%`;
+            ['idea','find','bought','wrapped'].forEach(k => {
+                const cap = k.charAt(0).toUpperCase() + k.slice(1);
+                document.getElementById(`count${cap}`).textContent = byStatus[k].length;
+                const names = [...new Set(byStatus[k].map(x => x.recipient).filter(Boolean))];
+                document.getElementById(`names${cap}`).textContent = names.length ? names.join(' · ') : t('noNamesYet');
+            });
+            renderFilterChips(); renderGiftList(gifts);
+        }
+
+        function renderFilterChips() {
+            document.querySelectorAll('.filter-status-btn').forEach(b => b.classList.toggle('chip-active', b.dataset.filterStatus === filterStatus));
+            document.getElementById('toggleCollapseAllLabel').textContent = allCollapsed ? t('expandAll') : t('collapseAll');
+        }
+
+        function renderGiftList(allGifts) {
+            const container = document.getElementById('giftsListContainer');
+            const emptyState = document.getElementById('emptyGiftsState');
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = allGifts.filter(g => {
+                if (filterStatus !== 'all' && g.status !== filterStatus) return false;
+                if (q && !`${g.recipient} ${g.title} ${g.notes||''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (filtered.length === 0) { container.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+            const groups = {};
+            filtered.forEach(g => { const n = g.recipient?.trim() || t('noName'); (groups[n] = groups[n] || []).push(g); });
+            const sortedNames = Object.keys(groups).sort((a, b) => a.localeCompare(b, activeLang));
+            container.innerHTML = sortedNames.map(name => {
+                const items = groups[name];
+                const totalGroupPrice = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+                const isCollapsed = collapsedRecipients.has(name);
+                const itemsHtml = items.map(item => {
+                    const meta = STATUS_META[item.status] || STATUS_META.idea;
+                    return `<div class="p-3.5 sm:p-4 rounded-2xl bg-black/25 border border-white/5 hover:border-white/15 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-sm font-medium text-white">${escapeHtml(item.title)}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-theme">
+                                <span class="font-medium text-white/90">${formatEuro(item.price)}</span>
+                                ${item.notes ? `<span>· ${escapeHtml(item.notes)}</span>` : ''}
+                                ${item.link ? `<span>· ${renderLink(item.link)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select data-quick-status="${item.id}" class="text-xs font-medium px-2.5 py-1.5 rounded-full border ${meta.bg} ${meta.color} ${meta.border} focus:outline-none cursor-pointer">
+                                <option class="bg-[#111] text-white" value="idea" ${item.status==='idea'?'selected':''}>${escapeHtml(statusLabel('idea'))}</option>
+                                <option class="bg-[#111] text-white" value="find" ${item.status==='find'?'selected':''}>${escapeHtml(statusLabel('find'))}</option>
+                                <option class="bg-[#111] text-white" value="bought" ${item.status==='bought'?'selected':''}>${escapeHtml(statusLabel('bought'))}</option>
+                                <option class="bg-[#111] text-white" value="wrapped" ${item.status==='wrapped'?'selected':''}>${escapeHtml(statusLabel('wrapped'))}</option>
+                            </select>
+                            <button data-edit-gift="${item.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/75 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button data-delete-gift="${item.id}" title="${escapeHtml(t('delete'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-status-wrapped"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+                return `<article class="card-glass rounded-3xl overflow-hidden">
+                    <button data-toggle-group="${escapeHtml(name)}" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors">
+                        <div class="flex items-center gap-3"><h3 class="font-serif text-xl font-bold text-white">${escapeHtml(name)}</h3><span class="text-xs px-2.5 py-0.5 rounded-full surface-elevated text-white/80">${T[activeLang].giftCount(items.length)}</span></div>
+                        <div class="flex items-center gap-3 text-sm"><span class="font-medium text-white/90">${formatEuro(totalGroupPrice)}</span><i data-lucide="${isCollapsed?'chevron-down':'chevron-up'}" class="w-4 h-4 text-white/60"></i></div>
+                    </button>
+                    <div class="px-4 pb-4 space-y-2.5 ${isCollapsed?'hidden':''}">${itemsHtml}</div>
+                </article>`;
+            }).join('');
+            container.querySelectorAll('[data-toggle-group]').forEach(btn => btn.addEventListener('click', () => {
+                const n = btn.dataset.toggleGroup;
+                if (collapsedRecipients.has(n)) collapsedRecipients.delete(n); else collapsedRecipients.add(n);
+                renderGiftList(allGifts); lucide.createIcons();
+            }));
+            container.querySelectorAll('[data-quick-status]').forEach(sel => sel.addEventListener('change', (e) => {
+                const evt = getActiveEvent(); if (!evt) return;
+                const g = evt.gifts.find(x => x.id === sel.dataset.quickStatus);
+                if (g) { g.status = e.target.value; saveEvents(); renderEventView(); lucide.createIcons(); showToast(t('toastStatusUpdated')); }
+            }));
+            container.querySelectorAll('[data-edit-gift]').forEach(btn => btn.addEventListener('click', () => openGiftModal(btn.dataset.editGift)));
+            container.querySelectorAll('[data-delete-gift]').forEach(btn => btn.addEventListener('click', () => {
+                const evt = getActiveEvent(); const g = evt?.gifts.find(x => x.id === btn.dataset.deleteGift); if (!g) return;
+                openDeleteModal('gift', g.id, t('deleteGiftConfirmTitle'), T[activeLang].deleteGiftConfirmText(g.title, g.recipient));
+            }));
+        }
+
+        const themeModal = document.getElementById('themeModal');
+        function openThemeModal() { renderThemeSwatches(); themeModal.classList.remove('hidden'); themeModal.classList.add('flex'); }
+        function closeThemeModal() { themeModal.classList.add('hidden'); themeModal.classList.remove('flex'); }
+
+        const eventModal = document.getElementById('eventModal');
+        function openEventModal(editEventId = null) {
+            document.getElementById('eventForm').reset();
+            const delBtn = document.getElementById('deleteEventFromModalBtn');
+            if (editEventId) {
+                const evt = events.find(e => e.id === editEventId); if (!evt) return;
+                document.getElementById('eventModalTitle').textContent = t('editFolderTitle');
+                document.getElementById('eventFormId').value = evt.id;
+                document.getElementById('eventFormName').value = evt.name || '';
+                document.getElementById('eventFormDesc').value = evt.description || '';
+                document.getElementById('eventFormBudget').value = evt.targetBudget ?? '';
+                renderEventFormColorSwatches(evt.color || 'forest'); delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('eventModalTitle').textContent = t('newEventTitle');
+                document.getElementById('eventFormId').value = '';
+                renderEventFormColorSwatches(activeThemeId); delBtn.classList.add('hidden');
+            }
+            eventModal.classList.remove('hidden'); eventModal.classList.add('flex'); lucide.createIcons();
+        }
+        function closeEventModal() { eventModal.classList.add('hidden'); eventModal.classList.remove('flex'); }
+
+        const giftModal = document.getElementById('giftModal');
+        function openGiftModal(editId = null) {
+            const evt = getActiveEvent(); if (!evt) return;
+            document.getElementById('giftForm').reset();
+            if (editId) {
+                const g = evt.gifts.find(x => x.id === editId); if (!g) return;
+                document.getElementById('giftModalTitle').textContent = t('editGiftTitle');
+                document.getElementById('giftId').value = g.id;
+                document.getElementById('giftRecipient').value = g.recipient || '';
+                document.getElementById('giftTitle').value = g.title || '';
+                document.getElementById('giftStatus').value = g.status || 'idea';
+                document.getElementById('giftPrice').value = g.price ?? '';
+                document.getElementById('giftLink').value = g.link || '';
+                document.getElementById('giftNotes').value = g.notes || '';
+            } else {
+                document.getElementById('giftModalTitle').textContent = t('addGiftTitle');
+                document.getElementById('giftId').value = '';
+                document.getElementById('giftStatus').value = 'idea';
+            }
+            giftModal.classList.remove('hidden'); giftModal.classList.add('flex');
+        }
+        function closeGiftModal() { giftModal.classList.add('hidden'); giftModal.classList.remove('flex'); }
+
+        const deleteModal = document.getElementById('deleteModal');
+        function openDeleteModal(type, id, title, text) {
+            deleteContext = { type, id };
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalText').textContent = text;
+            deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
+        }
+        function closeDeleteModal() { deleteContext = null; deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); }
+
+        document.getElementById('langSelectHome').addEventListener('change', (e) => applyLanguage(e.target.value));
+        document.getElementById('langSelectEvent').addEventListener('change', (e) => applyLanguage(e.target.value));
+        document.getElementById('openThemeModalHomeBtn').addEventListener('click', openThemeModal);
+        document.getElementById('openThemeModalEventBtn').addEventListener('click', openThemeModal);
+        document.getElementById('closeThemeModalBtn').addEventListener('click', closeThemeModal);
+        document.getElementById('openNewEventModalBtn').addEventListener('click', () => openEventModal());
+        document.getElementById('emptyNewEventBtn').addEventListener('click', () => openEventModal());
+        document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
+        document.getElementById('cancelEventModalBtn').addEventListener('click', closeEventModal);
+
+        document.getElementById('eventForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('eventFormId').value;
+            const name = document.getElementById('eventFormName').value.trim();
+            const description = document.getElementById('eventFormDesc').value.trim();
+            const targetBudget = Number(document.getElementById('eventFormBudget').value) || 0;
+            const color = document.getElementById('eventFormColor').value || 'forest';
+            if (id) {
+                const evt = events.find(x => x.id === id);
+                if (evt) { evt.name = name; evt.description = description; evt.targetBudget = targetBudget; evt.color = color; showToast(t('toastFolderUpdated')); }
+            } else {
+                events.unshift({ id:'evt-'+Date.now(), name, description, targetBudget, color, gifts:[] });
+                showToast(t('toastFolderCreated'));
+            }
+            saveEvents(); closeEventModal();
+            if (activeEventId) renderEventView(); else renderHomeView();
+            lucide.createIcons();
+        });
+        document.getElementById('deleteEventFromModalBtn').addEventListener('click', () => {
+            const evt = events.find(x => x.id === document.getElementById('eventFormId').value); if (!evt) return;
+            closeEventModal(); openDeleteModal('event', evt.id, t('deleteFolderConfirmTitle'), T[activeLang].deleteFolderConfirmText(evt.name));
+        });
+        document.getElementById('backToHomeBtn').addEventListener('click', showHomeView);
+        document.getElementById('editEventSettingsBtn').addEventListener('click', () => { if (activeEventId) openEventModal(activeEventId); });
+        document.getElementById('openAddGiftModalBtn').addEventListener('click', () => openGiftModal());
+        document.getElementById('emptyAddGiftBtn').addEventListener('click', () => openGiftModal());
+        document.getElementById('closeGiftModalBtn').addEventListener('click', closeGiftModal);
+        document.getElementById('cancelGiftModalBtn').addEventListener('click', closeGiftModal);
+
+        document.getElementById('giftForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const evt = getActiveEvent(); if (!evt) return;
+            const id = document.getElementById('giftId').value;
+            const data = {
+                recipient: document.getElementById('giftRecipient').value.trim(),
+                title: document.getElementById('giftTitle').value.trim(),
+                status: document.getElementById('giftStatus').value,
+                price: Number(document.getElementById('giftPrice').value) || 0,
+                link: document.getElementById('giftLink').value.trim(),
+                notes: document.getElementById('giftNotes').value.trim(),
+            };
+            if (id) { const idx = evt.gifts.findIndex(g => g.id === id); if (idx > -1) evt.gifts[idx] = { ...evt.gifts[idx], ...data }; showToast(t('toastGiftUpdated')); }
+            else { evt.gifts.push({ id:'g-'+Date.now(), ...data }); showToast(t('toastGiftAdded')); }
+            saveEvents(); closeGiftModal(); renderEventView(); lucide.createIcons();
+        });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (!deleteContext) return;
+            if (deleteContext.type === 'gift') {
+                const evt = getActiveEvent();
+                if (evt) { evt.gifts = evt.gifts.filter(g => g.id !== deleteContext.id); saveEvents(); renderEventView(); showToast(t('toastGiftDeleted')); }
+            } else if (deleteContext.type === 'event') {
+                events = events.filter(e => e.id !== deleteContext.id); saveEvents(); showHomeView(); showToast(t('toastFolderDeleted'));
+            }
+            closeDeleteModal(); lucide.createIcons();
+        });
+        document.querySelectorAll('.summary-card').forEach(c => c.addEventListener('click', () => {
+            const st = c.dataset.statusCard; filterStatus = (filterStatus === st) ? 'all' : st; renderEventView(); lucide.createIcons();
+        }));
+        document.querySelectorAll('.filter-status-btn').forEach(b => b.addEventListener('click', () => {
+            filterStatus = b.dataset.filterStatus; renderEventView(); lucide.createIcons();
+        }));
+        document.getElementById('giftSearchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value; const evt = getActiveEvent(); if (evt) { renderGiftList(evt.gifts); lucide.createIcons(); }
+        });
+        document.getElementById('toggleCollapseAllBtn').addEventListener('click', () => {
+            const evt = getActiveEvent(); if (!evt) return;
+            allCollapsed = !allCollapsed; collapsedRecipients.clear();
+            if (allCollapsed) evt.gifts.forEach(g => collapsedRecipients.add(g.recipient?.trim() || t('noName')));
+            renderFilterChips(); renderGiftList(evt.gifts); lucide.createIcons();
+        });
+
+        populateLangSelects();
+        loadState();
+        applyTheme(activeThemeId);
+        applyLanguage(activeLang);
+    </script>
+</body>
+</html>
+
+print("Fichier généré avec succès.")
