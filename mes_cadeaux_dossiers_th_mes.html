@@ -34,18 +34,18 @@
     </script>
     <style>
         :root {
-            --bg-main: #0a1914;
-            --bg-surface: #0f241c;
-            --bg-card-top: rgba(22, 51, 40, 0.92);
-            --bg-card-bottom: rgba(15, 36, 28, 0.96);
-            --bg-elevated: #1e4235;
-            --bg-elevated-hover: #2a5a48;
-            --bg-input: rgba(10, 25, 20, 0.85);
+            --bg-main: #1f2124;
+            --bg-surface: #272a2e;
+            --bg-card-top: rgba(46, 50, 56, 0.92);
+            --bg-card-bottom: rgba(34, 37, 42, 0.96);
+            --bg-elevated: #383d44;
+            --bg-elevated-hover: #474d56;
+            --bg-input: rgba(26, 28, 32, 0.85);
             --border-subtle: rgba(255, 255, 255, 0.09);
             --border-hover: rgba(255, 255, 255, 0.18);
-            --text-muted: rgba(238, 245, 240, 0.68);
+            --text-muted: rgba(240, 242, 245, 0.68);
             --glow-accent: rgba(229, 169, 60, 0.12);
-            --scrollbar-thumb: #2a5a48;
+            --scrollbar-thumb: #474d56;
         }
         body {
             background-color: var(--bg-main);
@@ -106,7 +106,7 @@
                 <div class="mt-6 pt-4 border-t border-white/10 relative z-10 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2 text-xs text-muted-theme">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-status-idea"></i>
-                        <span><span id="lblAmbience">Ambiance</span> : <strong id="currentThemeNameLabel" class="text-white">Vert sapin</strong></span>
+                        <span><span id="lblAmbience">Ambiance</span> : <strong id="currentThemeNameLabel" class="text-white">Gris neutre</strong></span>
                     </div>
                     <div id="inlineThemeSwatches" class="flex flex-wrap items-center gap-2"></div>
                 </div>
@@ -277,7 +277,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 id="lblThemeModalTitle" class="font-serif text-2xl font-bold text-white">Couleur de fond</h2>
-                    <p id="lblThemeModalDesc" class="text-xs text-muted-theme mt-0.5">Choisissez votre nuance sombre préférée parmi 10 thèmes.</p>
+                    <p id="lblThemeModalDesc" class="text-xs text-muted-theme mt-0.5">Choisissez votre nuance sombre préférée parmi 13 thèmes.</p>
                 </div>
                 <button id="closeThemeModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
@@ -308,7 +308,7 @@
                 <div>
                     <label id="lblEventColor" class="block text-xs font-medium text-white/80 mb-2">Couleur du dossier</label>
                     <div id="eventFormColorSwatches" class="flex flex-wrap gap-2.5"></div>
-                    <input type="hidden" id="eventFormColor" value="forest">
+                    <input type="hidden" id="eventFormColor" value="neutralGray">
                 </div>
                 <div class="flex items-center justify-between pt-3">
                     <button type="button" id="deleteEventFromModalBtn" class="hidden text-xs font-medium text-status-wrapped hover:underline inline-flex items-center gap-1.5">
@@ -410,7 +410,7 @@
                 collapseAll:'Tout replier', expandAll:'Tout déplier',
                 searchPlaceholder:'Rechercher un prénom ou un cadeau...', emptyGiftsTitle:'Aucun cadeau affiché',
                 emptyGiftsDesc:'Essayez de modifier vos filtres ou ajoutez une nouvelle idée de cadeau.', noName:'Sans nom', noNamesYet:'Aucun prénom',
-                themeModalTitle:'Couleur de fond', themeModalDesc:'Choisissez votre nuance sombre préférée parmi 10 thèmes.',
+                themeModalTitle:'Couleur de fond', themeModalDesc:'Choisissez votre nuance sombre préférée parmi 13 thèmes.',
                 active:'Actif', apply:'Appliquer', editFolderTitle:'Modifier le dossier', newEventTitle:'Nouvel événement',
                 folderNameLabel:'Nom du dossier *', folderNamePlaceholder:'Ex: Noël 2026, Anniversaires...', folderDescLabel:'Description ou date (optionnel)',
                 folderDescPlaceholder:'Ex: Décembre 2026', folderBudgetLabel:'Budget cible (€)', folderColorLabel:'Couleur du dossier',
@@ -427,7 +427,7 @@
                 deleteFolderConfirmTitle:'Supprimer ce dossier ?', deleteFolderConfirmText:(n)=>`Le dossier « ${n} » et tous ses cadeaux seront supprimés.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} acheté${a>1?'s':''}`, globalBought:(a,tot)=>`${a} / ${tot} cadeau${tot>1?'x':''} acheté${a>1?'s':''}`,
                 wrappedCount:(n)=>`${n} emballé${n>1?'s':''}`, giftCount:(n)=>`${n} cadeau${n>1?'x':''}`,
-                themes:{forest:'Vert sapin',midnight:'Bleu nuit',burntOrange:'Orange brûlé',burgundy:'Bordeaux',plum:'Prune',terracotta:'Terre cuite',teal:'Bleu canard',espresso:'Chocolat',slate:'Ardoise',olive:'Olive foncé'}
+                themes:{neutralGray:'Gris neutre',forest:'Vert sapin',midnight:'Bleu nuit',burntOrange:'Orange brûlé',burgundy:'Bordeaux',plum:'Prune',terracotta:'Terre cuite',teal:'Bleu canard',espresso:'Chocolat',slate:'Ardoise',olive:'Olive foncé',birthday:'Anniversaire',christmas:'Noël'}
             },
             en: {
                 pageTitle:'My Gifts - Tracker & Event Folders', locale:'en-US', dashboard:'Dashboard', homeTitle:'My Events',
@@ -440,7 +440,7 @@
                 collapseAll:'Collapse all', expandAll:'Expand all',
                 searchPlaceholder:'Search a name or gift...', emptyGiftsTitle:'No gifts displayed',
                 emptyGiftsDesc:'Try changing your filters or add a new gift idea.', noName:'Unnamed', noNamesYet:'No names yet',
-                themeModalTitle:'Background color', themeModalDesc:'Choose your favorite dark shade among 10 themes.',
+                themeModalTitle:'Background color', themeModalDesc:'Choose your favorite dark shade among 13 themes.',
                 active:'Active', apply:'Apply', editFolderTitle:'Edit folder', newEventTitle:'New event',
                 folderNameLabel:'Folder name *', folderNamePlaceholder:'E.g. Christmas 2026, Birthdays...', folderDescLabel:'Description or date (optional)',
                 folderDescPlaceholder:'E.g. December 2026', folderBudgetLabel:'Target budget (€)', folderColorLabel:'Folder color',
@@ -457,11 +457,12 @@
                 deleteFolderConfirmTitle:'Delete this folder?', deleteFolderConfirmText:(n)=>`Folder "${n}" and all its gifts will be deleted.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} bought`, globalBought:(a,tot)=>`${a} / ${tot} gift${tot!==1?'s':''} bought`,
                 wrappedCount:(n)=>`${n} wrapped`, giftCount:(n)=>`${n} gift${n!==1?'s':''}`,
-                themes:{forest:'Pine green',midnight:'Midnight blue',burntOrange:'Burnt orange',burgundy:'Burgundy',plum:'Plum',terracotta:'Terracotta',teal:'Teal',espresso:'Espresso',slate:'Slate',olive:'Dark olive'}
+                themes:{neutralGray:'Neutral gray',forest:'Pine green',midnight:'Midnight blue',burntOrange:'Burnt orange',burgundy:'Burgundy',plum:'Plum',terracotta:'Terracotta',teal:'Teal',espresso:'Espresso',slate:'Slate',olive:'Dark olive',birthday:'Birthday',christmas:'Christmas'}
             }
         };
 
         const THEMES = {
+            neutralGray: { id:'neutralGray', swatch:'#555a63', main:'#1f2124', surface:'#272a2e', cardTop:'rgba(46,50,56,0.92)', cardBottom:'rgba(34,37,42,0.96)', elevated:'#383d44', elevatedHover:'#474d56', input:'rgba(26,28,32,0.85)', glow:'rgba(229,169,60,0.12)', thumb:'#474d56' },
             forest: { id:'forest', swatch:'#1e523e', main:'#0a1914', surface:'#0f241c', cardTop:'rgba(22,51,40,0.92)', cardBottom:'rgba(15,36,28,0.96)', elevated:'#1e4235', elevatedHover:'#2a5a48', input:'rgba(10,25,20,0.85)', glow:'rgba(229,169,60,0.12)', thumb:'#2a5a48' },
             midnight: { id:'midnight', swatch:'#234475', main:'#0a1220', surface:'#101d32', cardTop:'rgba(22,39,66,0.92)', cardBottom:'rgba(14,26,46,0.96)', elevated:'#1f365c', elevatedHover:'#2a4778', input:'rgba(10,18,32,0.85)', glow:'rgba(96,165,250,0.14)', thumb:'#2a4778' },
             burntOrange: { id:'burntOrange', swatch:'#8f4419', main:'#1c1008', surface:'#29170c', cardTop:'rgba(54,30,15,0.92)', cardBottom:'rgba(38,21,10,0.96)', elevated:'#4a2813', elevatedHover:'#613418', input:'rgba(28,16,8,0.85)', glow:'rgba(245,158,11,0.14)', thumb:'#613418' },
@@ -471,7 +472,9 @@
             teal: { id:'teal', swatch:'#1a5e66', main:'#08181a', surface:'#0e2629', cardTop:'rgba(18,50,54,0.92)', cardBottom:'rgba(12,34,38,0.96)', elevated:'#18444a', elevatedHover:'#225d66', input:'rgba(8,24,26,0.85)', glow:'rgba(45,212,191,0.12)', thumb:'#225d66' },
             espresso: { id:'espresso', swatch:'#63432f', main:'#17110d', surface:'#241b15', cardTop:'rgba(48,36,28,0.92)', cardBottom:'rgba(33,24,19,0.96)', elevated:'#423025', elevatedHover:'#574032', input:'rgba(23,17,13,0.85)', glow:'rgba(217,160,102,0.13)', thumb:'#574032' },
             slate: { id:'slate', swatch:'#424c5c', main:'#101318', surface:'#171c24', cardTop:'rgba(32,38,48,0.92)', cardBottom:'rgba(22,26,33,0.96)', elevated:'#2b3442', elevatedHover:'#3b4659', input:'rgba(16,19,24,0.85)', glow:'rgba(148,163,184,0.14)', thumb:'#3b4659' },
-            olive: { id:'olive', swatch:'#4b5723', main:'#12150a', surface:'#1c2110', cardTop:'rgba(39,46,22,0.92)', cardBottom:'rgba(26,31,15,0.96)', elevated:'#343e1c', elevatedHover:'#465425', input:'rgba(18,21,10,0.85)', glow:'rgba(163,230,53,0.11)', thumb:'#465425' }
+            olive: { id:'olive', swatch:'#4b5723', main:'#12150a', surface:'#1c2110', cardTop:'rgba(39,46,22,0.92)', cardBottom:'rgba(26,31,15,0.96)', elevated:'#343e1c', elevatedHover:'#465425', input:'rgba(18,21,10,0.85)', glow:'rgba(163,230,53,0.11)', thumb:'#465425' },
+            birthday: { id:'birthday', swatch:'#c2387b', main:'#1c101b', surface:'#291728', cardTop:'rgba(56,28,53,0.92)', cardBottom:'rgba(38,19,36,0.96)', elevated:'#4d2449', elevatedHover:'#663061', input:'rgba(28,16,27,0.85)', glow:'rgba(244,114,182,0.18)', thumb:'#663061' },
+            christmas: { id:'christmas', swatch:'#a8242c', main:'#180c0d', surface:'#241113', cardTop:'rgba(54,22,25,0.92)', cardBottom:'rgba(32,20,21,0.96)', elevated:'#471e21', elevatedHover:'#5e282c', input:'rgba(24,12,13,0.85)', glow:'rgba(234,179,8,0.16)', thumb:'#5e282c' }
         };
 
         const STATUS_META = {
@@ -486,7 +489,7 @@
         const STORAGE_KEY_LANG = 'mes_cadeaux_lang_v1';
 
         let events = [];
-        let activeThemeId = 'forest';
+        let activeThemeId = 'neutralGray';
         let activeLang = 'fr';
         let activeEventId = null;
         let filterStatus = 'all';
@@ -522,7 +525,7 @@
                 if (!Array.isArray(events)) events = [];
             } catch { events = []; }
             const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
-            activeThemeId = (savedTheme && THEMES[savedTheme]) ? savedTheme : 'forest';
+            activeThemeId = (savedTheme && THEMES[savedTheme]) ? savedTheme : 'neutralGray';
             const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
             if (savedLang && T[savedLang]) activeLang = savedLang;
             else {
@@ -578,7 +581,7 @@
         }
 
         function applyTheme(themeId) {
-            const o = THEMES[themeId] || THEMES.forest;
+            const o = THEMES[themeId] || THEMES.neutralGray;
             activeThemeId = o.id;
             const r = document.documentElement;
             r.style.setProperty('--bg-main', o.main); r.style.setProperty('--bg-surface', o.surface);
@@ -645,7 +648,7 @@
         function renderEventFormColorSwatches(selectedId) {
             const container = document.getElementById('eventFormColorSwatches');
             const hiddenInput = document.getElementById('eventFormColor');
-            hiddenInput.value = selectedId || 'forest';
+            hiddenInput.value = selectedId || 'neutralGray';
             container.innerHTML = Object.values(THEMES).map(th => `<button type="button" data-event-color="${th.id}" title="${escapeHtml(themeName(th.id))}" class="w-7 h-7 rounded-full border border-white/25 transition-all hover:scale-110 ${hiddenInput.value===th.id?'theme-swatch-active':''}" style="background-color:${th.swatch};"></button>`).join('');
             container.querySelectorAll('[data-event-color]').forEach(btn => btn.addEventListener('click', () => renderEventFormColorSwatches(btn.dataset.eventColor)));
         }
@@ -661,7 +664,7 @@
                 const acquired = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').length;
                 const spent = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').reduce((s, g) => s + (Number(g.price) || 0), 0);
                 const progress = total > 0 ? Math.round((acquired / total) * 100) : 0;
-                const themeColor = (THEMES[evt.color] || THEMES.forest).swatch;
+                const themeColor = (THEMES[evt.color] || THEMES.neutralGray).swatch;
                 return `<article data-open-event="${evt.id}" class="card-glass rounded-3xl p-5 cursor-pointer group relative overflow-hidden flex flex-col justify-between min-h-[195px] hover:-translate-y-1">
                     <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color:${themeColor};"></div>
                     <div>
@@ -687,7 +690,7 @@
             document.getElementById('eventTitle').textContent = evt.name;
             document.getElementById('eventSubtitle').textContent = evt.description || t('defaultEventSubtitle');
             document.title = `${evt.name} - ${t('homeTitle')}`;
-            document.getElementById('eventThemeDot').style.backgroundColor = (THEMES[evt.color] || THEMES.forest).swatch;
+            document.getElementById('eventThemeDot').style.backgroundColor = (THEMES[evt.color] || THEMES.neutralGray).swatch;
             const targetWrap = document.getElementById('budgetTargetWrap');
             if (evt.targetBudget && Number(evt.targetBudget) > 0) { document.getElementById('budgetTargetText').textContent = formatEuro(evt.targetBudget); targetWrap.classList.remove('hidden'); }
             else targetWrap.classList.add('hidden');
@@ -810,7 +813,7 @@
                 document.getElementById('eventFormName').value = evt.name || '';
                 document.getElementById('eventFormDesc').value = evt.description || '';
                 document.getElementById('eventFormBudget').value = evt.targetBudget ?? '';
-                renderEventFormColorSwatches(evt.color || 'forest'); delBtn.classList.remove('hidden');
+                renderEventFormColorSwatches(evt.color || 'neutralGray'); delBtn.classList.remove('hidden');
             } else {
                 document.getElementById('eventModalTitle').textContent = t('newEventTitle');
                 document.getElementById('eventFormId').value = '';
@@ -868,7 +871,7 @@
             const name = document.getElementById('eventFormName').value.trim();
             const description = document.getElementById('eventFormDesc').value.trim();
             const targetBudget = Number(document.getElementById('eventFormBudget').value) || 0;
-            const color = document.getElementById('eventFormColor').value || 'forest';
+            const color = document.getElementById('eventFormColor').value || 'neutralGray';
             if (id) {
                 const evt = events.find(x => x.id === id);
                 if (evt) { evt.name = name; evt.description = description; evt.targetBudget = targetBudget; evt.color = color; showToast(t('toastFolderUpdated')); }
