@@ -71,6 +71,23 @@
         .glow-orb { background-color: var(--glow-accent); transition: background-color 0.35s ease; }
         .chip-active { background-color: #f3f6f4 !important; color: var(--bg-main) !important; border-color: #f3f6f4 !important; }
         .theme-swatch-active { box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 4px #e5a93c; transform: scale(1.1); }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #homeView, #eventView, #themeModal, #eventModal, #giftModal, #deleteModal, #pdfExportModal, #shareEventModal, #importSharedModal, #toast {
+                display: none !important;
+            }
+            #printReportContainer {
+                display: block !important;
+                background: #ffffff !important;
+                color: #111827 !important;
+            }
+        }
     </style>
 </head>
 <body class="font-sans min-h-screen antialiased pb-20 selection:bg-status-idea/30 selection:text-white">
@@ -96,6 +113,10 @@
                         <button id="openThemeModalHomeBtn" title="Changer la couleur de fond" class="surface-elevated p-2.5 rounded-full text-white/90 border border-white/10 transition-all active:scale-95 inline-flex items-center gap-2">
                             <i data-lucide="palette" class="w-4 h-4 text-status-idea"></i>
                             <span id="lblThemeBtnHome" class="hidden sm:inline text-xs font-medium pr-1">Thème</span>
+                        </button>
+                        <button id="openImportModalBtn" class="surface-elevated inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white/90 border border-white/10 transition-all active:scale-95">
+                            <i data-lucide="mail-open" class="w-4 h-4 text-sky-400"></i>
+                            <span id="lblImportSharedBtn">Importer un partage</span>
                         </button>
                         <button id="openNewEventModalBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-status-idea hover:bg-amber-400 text-[#0a1914] font-semibold text-sm shadow-lg transition-all active:scale-95">
                             <i data-lucide="folder-plus" class="w-4 h-4 stroke-[2.5]"></i>
@@ -146,6 +167,13 @@
                 </div>
             </div>
 
+            <div id="readOnlyBanner" class="hidden mb-4 px-4 py-3 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs sm:text-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="eye" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                    <span id="lblReadOnlyNotice">Mode lecture seule — Vous consultez un événement partagé.</span>
+                </div>
+                <button id="upgradeToEditorBtn" class="hidden text-xs underline text-sky-300 hover:text-white shrink-0"></button>
+            </div>
             <header class="card-glass rounded-3xl p-5 sm:p-7 mb-5 relative overflow-hidden">
                 <div class="glow-orb absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="flex flex-wrap items-start justify-between gap-4 relative z-10">
@@ -159,10 +187,20 @@
                         </div>
                         <p id="eventSubtitle" class="text-muted-theme text-sm mt-1.5 leading-relaxed"></p>
                     </div>
-                    <button id="openAddGiftModalBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-status-idea hover:bg-amber-400 text-[#0a1914] font-semibold text-sm shadow-lg transition-all active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span id="lblAddGiftBtn">Ajouter un cadeau</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="openPdfExportModalBtn" class="surface-elevated inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white/90 border border-white/10 transition-all active:scale-95">
+                            <i data-lucide="file-down" class="w-4 h-4 text-status-idea"></i>
+                            <span id="lblExportPdfBtn">Export PDF</span>
+                        </button>
+                        <button id="openShareModalBtn" class="surface-elevated inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white/90 border border-white/10 transition-all active:scale-95">
+                            <i data-lucide="share-2" class="w-4 h-4 text-sky-400"></i>
+                            <span id="lblShareBtn">Partager</span>
+                        </button>
+                        <button id="openAddGiftModalBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-status-idea hover:bg-amber-400 text-[#0a1914] font-semibold text-sm shadow-lg transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span id="lblAddGiftBtn">Ajouter un cadeau</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="mt-6 pt-5 border-t border-white/10 relative z-10">
                     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
@@ -385,6 +423,144 @@
         </div>
     </div>
 
+
+    <!-- PDF EXPORT MODAL -->
+    <div id="pdfExportModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="lblPdfModalTitle" class="font-serif text-2xl font-bold text-white">Exporter en PDF</h2>
+                    <p id="lblPdfModalDesc" class="text-xs text-muted-theme mt-0.5">Choisissez les personnes à inclure dans le récapitulatif.</p>
+                </div>
+                <button id="closePdfExportModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label class="flex items-center gap-3 p-3 rounded-2xl border border-white/15 bg-black/25 cursor-pointer hover:bg-black/40 transition-colors">
+                        <input type="radio" name="pdfScope" value="all" checked class="accent-amber-400 w-4 h-4">
+                        <span id="lblPdfScopeAll" class="text-sm font-medium text-white">Tout le monde</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-2xl border border-white/15 bg-black/25 cursor-pointer hover:bg-black/40 transition-colors">
+                        <input type="radio" name="pdfScope" value="selected" class="accent-amber-400 w-4 h-4">
+                        <span id="lblPdfScopeSelected" class="text-sm font-medium text-white">1 personne ou un groupe</span>
+                    </label>
+                </div>
+
+                <div id="pdfRecipientsBox" class="hidden p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="lblPdfSelectPeople" class="font-medium text-white/80">Sélectionner les destinataires :</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="pdfSelectAllPeopleBtn" class="text-status-idea hover:underline">Tout cocher</button>
+                            <span class="text-white/30">·</span>
+                            <button type="button" id="pdfDeselectAllPeopleBtn" class="text-white/60 hover:underline">Tout décocher</button>
+                        </div>
+                    </div>
+                    <div id="pdfRecipientsCheckboxes" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-white/85 cursor-pointer select-none pt-1">
+                    <input id="pdfIncludePrices" type="checkbox" checked class="accent-amber-400 w-4 h-4 rounded">
+                    <span id="lblPdfIncludePrices">Afficher les prix et le budget dans le PDF</span>
+                </label>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" id="cancelPdfExportBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                    <button type="button" id="confirmPdfExportBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span id="lblGeneratePdfBtn">Générer le PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHARE EVENT MODAL -->
+    <div id="shareEventModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="lblShareModalTitle" class="font-serif text-2xl font-bold text-white">Partager l'événement</h2>
+                    <p id="lblShareModalDesc" class="text-xs text-muted-theme mt-0.5">Envoyez cet événement par e-mail en lecture seule ou en mode éditeur.</p>
+                </div>
+                <button id="closeShareModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="shareEventForm" class="space-y-4">
+                <div>
+                    <label id="lblSharePermission" class="block text-xs font-medium text-white/80 mb-2">Niveau d'accès</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="flex items-start gap-3 p-3 rounded-2xl border border-white/15 bg-black/25 cursor-pointer hover:bg-black/40 transition-colors">
+                            <input type="radio" name="shareRole" value="read" checked class="accent-sky-400 w-4 h-4 mt-0.5">
+                            <div>
+                                <div id="lblRoleRead" class="text-sm font-semibold text-white">Lecture seule</div>
+                                <div id="lblRoleReadDesc" class="text-[11px] text-muted-theme">Peut consulter la liste sans la modifier.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-2xl border border-white/15 bg-black/25 cursor-pointer hover:bg-black/40 transition-colors">
+                            <input type="radio" name="shareRole" value="editor" class="accent-amber-400 w-4 h-4 mt-0.5">
+                            <div>
+                                <div id="lblRoleEditor" class="text-sm font-semibold text-white">Éditeur</div>
+                                <div id="lblRoleEditorDesc" class="text-[11px] text-muted-theme">Peut ajouter, modifier et cocher les cadeaux.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label id="lblShareEmail" for="shareRecipientEmail" class="block text-xs font-medium text-white/80 mb-1.5">Adresse e-mail du destinataire</label>
+                    <input id="shareRecipientEmail" type="email" placeholder="exemple@domaine.com" class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30">
+                </div>
+
+                <div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span id="lblShareCodeTitle" class="text-xs font-medium text-white/80">Lien / Code de synchronisation</span>
+                        <button type="button" id="copyShareLinkBtn" class="text-xs font-medium text-status-idea hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="lblCopyShareBtn">Copier le lien</span>
+                        </button>
+                    </div>
+                    <input id="shareGeneratedCode" type="text" readonly class="surface-input w-full px-3 py-2 rounded-xl text-[11px] text-white/70 font-mono">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" id="cancelShareModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                    <button type="submit" id="sendShareEmailBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-[#081520] transition-colors">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span id="lblSendByMailBtn">Envoyer par mail</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- IMPORT SHARED EVENT MODAL -->
+    <div id="importSharedModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="card-glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto border border-white/15">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="lblImportModalTitle" class="font-serif text-2xl font-bold text-white">Importer un événement partagé</h2>
+                    <p id="lblImportModalDesc" class="text-xs text-muted-theme mt-0.5">Collez le lien ou le code reçu par e-mail pour ouvrir le dossier.</p>
+                </div>
+                <button id="closeImportModalBtn" class="surface-elevated p-2 rounded-full text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="importSharedForm" class="space-y-4">
+                <div>
+                    <label id="lblImportInput" for="importCodeInput" class="block text-xs font-medium text-white/80 mb-1.5">Lien ou code de partage *</label>
+                    <textarea id="importCodeInput" rows="3" required placeholder="Collez ici le lien (?share=...) ou le code reçu par mail..." class="surface-input w-full px-4 py-2.5 rounded-xl placeholder-white/30 text-xs font-mono"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" id="cancelImportModalBtn" class="surface-elevated px-5 py-2.5 rounded-full text-sm font-medium text-white/85">Annuler</button>
+                    <button type="submit" id="confirmImportBtn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-status-idea hover:bg-amber-400 text-[#0a1914] transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span id="lblImportActionBtn">Importer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRINT / PDF REPORT CONTAINER -->
+    <div id="printReportContainer" class="hidden p-8 max-w-4xl mx-auto font-sans text-gray-900 bg-white"></div>
+
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
         <div class="surface-elevated px-4 py-2.5 rounded-full border border-white/15 text-white text-xs font-medium shadow-2xl flex items-center gap-2">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
@@ -452,6 +628,25 @@
                 deleteFolderConfirmTitle:'Delete this folder?', deleteFolderConfirmText:(n)=>`Folder "${n}" and all its gifts will be deleted.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} bought`, globalBought:(a,tot)=>`${a} / ${tot} gift${tot!==1?'s':''} bought`,
                 wrappedCount:(n)=>`${n} wrapped`, giftCount:(n)=>`${n} gift${n!==1?'s':''}`,
+                exportPdf:'Export PDF', share:'Share', importShared:'Import shared',
+                readOnlyNotice:'Read-only mode — You are viewing a shared event.',
+                badgeReadOnly:'Read-only', badgeEditor:'Shared · Editor',
+                pdfModalTitle:'Export to PDF', pdfModalDesc:'Choose who to include in the progress report.',
+                pdfScopeAll:'Everyone', pdfScopeSelected:'1 person or a group',
+                pdfSelectPeople:'Select recipients:', pdfCheckAll:'Select all', pdfUncheckAll:'Unselect all',
+                pdfIncludePrices:'Show prices and budget in the PDF', generatePdf:'Generate PDF',
+                pdfSelectAtLeastOne:'Please select at least one person.',
+                pdfGeneratedDate:'Generated on', pdfScopeLabel:'Scope',
+                shareModalTitle:'Share event', shareModalDesc:'Send this event via email in read-only or editor mode.',
+                sharePermission:'Access level', roleRead:'Read-only', roleReadDesc:'Can view the list without editing it.',
+                roleEditor:'Editor', roleEditorDesc:'Can add, edit and update gift statuses.',
+                shareEmailLabel:'Recipient email address', shareCodeTitle:'Sync link / code',
+                copyLink:'Copy link', linkCopied:'Share link copied', sendByMail:'Send via email',
+                shareMailSubject:(name, role)=>`Gift list shared: ${name} (${role})`,
+                shareMailBody:(name, roleDesc, summary, link)=>`Hello,\n\nI am sharing the gift folder "${name}" with you (${roleDesc}).\n\nCurrent summary:\n${summary}\n\nOpen or import this interactive folder using this link/code:\n${link}\n`,
+                importModalTitle:'Import shared event', importModalDesc:'Paste the link or share code received by email to open the folder.',
+                importInputLabel:'Share link or code *', importAction:'Import',
+                importSuccess:'Shared event imported', importInvalid:'Invalid share link or code',
                 themes:{neutralGray:'Neutral gray',forest:'Pine green',midnight:'Midnight blue',burntOrange:'Burnt orange',burgundy:'Burgundy',plum:'Plum',terracotta:'Terracotta',teal:'Teal',espresso:'Espresso',slate:'Slate',olive:'Dark olive',birthday:'Birthday',christmas:'Christmas'}
             },
             fr: {
@@ -482,6 +677,25 @@
                 deleteFolderConfirmTitle:'Supprimer ce dossier ?', deleteFolderConfirmText:(n)=>`Le dossier « ${n} » et tous ses cadeaux seront supprimés.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} acheté${a>1?'s':''}`, globalBought:(a,tot)=>`${a} / ${tot} cadeau${tot>1?'x':''} acheté${a>1?'s':''}`,
                 wrappedCount:(n)=>`${n} emballé${n>1?'s':''}`, giftCount:(n)=>`${n} cadeau${n>1?'x':''}`,
+                exportPdf:'Export PDF', share:'Partager', importShared:'Importer un partage',
+                readOnlyNotice:'Mode lecture seule — Vous consultez un événement partagé.',
+                badgeReadOnly:'Lecture seule', badgeEditor:'Partagé · Éditeur',
+                pdfModalTitle:'Exporter en PDF', pdfModalDesc:'Choisissez les personnes à inclure dans le récapitulatif.',
+                pdfScopeAll:'Tout le monde', pdfScopeSelected:'1 personne ou un groupe',
+                pdfSelectPeople:'Sélectionner les destinataires :', pdfCheckAll:'Tout cocher', pdfUncheckAll:'Tout décocher',
+                pdfIncludePrices:'Afficher les prix et le budget dans le PDF', generatePdf:'Générer le PDF',
+                pdfSelectAtLeastOne:'Veuillez sélectionner au moins une personne.',
+                pdfGeneratedDate:'Généré le', pdfScopeLabel:'Périmètre',
+                shareModalTitle:"Partager l'événement", shareModalDesc:'Envoyez cet événement par e-mail en lecture seule ou en mode éditeur.',
+                sharePermission:"Niveau d'accès", roleRead:'Lecture seule', roleReadDesc:'Peut consulter la liste sans la modifier.',
+                roleEditor:'Éditeur', roleEditorDesc:'Peut ajouter, modifier et cocher les cadeaux.',
+                shareEmailLabel:'Adresse e-mail du destinataire', shareCodeTitle:'Lien / Code de synchronisation',
+                copyLink:'Copier le lien', linkCopied:'Lien de partage copié', sendByMail:'Envoyer par mail',
+                shareMailSubject:(name, role)=>`Partage liste de cadeaux : ${name} (${role})`,
+                shareMailBody:(name, roleDesc, summary, link)=>`Bonjour,\n\nJe te partage le dossier de cadeaux « ${name} » (${roleDesc}).\n\nAperçu actuel :\n${summary}\n\nPour l'ouvrir ou l'importer dans ton application, utilise ce lien ou ce code :\n${link}\n`,
+                importModalTitle:'Importer un événement partagé', importModalDesc:"Collez le lien ou le code reçu par e-mail pour ouvrir le dossier.",
+                importInputLabel:'Lien ou code de partage *', importAction:'Importer',
+                importSuccess:'Événement partagé importé', importInvalid:'Lien ou code de partage invalide',
                 themes:{neutralGray:'Gris neutre',forest:'Vert sapin',midnight:'Bleu nuit',burntOrange:'Orange brûlé',burgundy:'Bordeaux',plum:'Prune',terracotta:'Terre cuite',teal:'Bleu canard',espresso:'Chocolat',slate:'Ardoise',olive:'Olive foncé',birthday:'Anniversaire',christmas:'Noël'}
             },
             bg: {
@@ -602,6 +816,23 @@
                 deleteFolderConfirmTitle:'Ordner löschen?', deleteFolderConfirmText:(n)=>`Der Ordner „${n}“ und alle darin enthaltenen Geschenke werden gelöscht.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} gekauft`, globalBought:(a,tot)=>`${a} / ${tot} Geschenke gekauft`,
                 wrappedCount:(n)=>`${n} eingepackt`, giftCount:(n)=>`${n} Geschenk${n!==1?'e':''}`,
+                exportPdf:'PDF-Export', share:'Teilen', importShared:'Geteiltes importieren',
+                readOnlyNotice:'Schreibgeschützter Modus — Sie sehen einen geteilten Anlass.',
+                badgeReadOnly:'Nur lesen', badgeEditor:'Geteilt · Bearbeiter',
+                pdfModalTitle:'Als PDF exportieren', pdfModalDesc:'Wählen Sie aus, welche Personen im Bericht erscheinen sollen.',
+                pdfScopeAll:'Alle Personen', pdfScopeSelected:'1 Person oder eine Gruppe',
+                pdfSelectPeople:'Empfänger auswählen:', pdfCheckAll:'Alle auswählen', pdfUncheckAll:'Alle abwählen',
+                pdfIncludePrices:'Preise und Budget im PDF anzeigen', generatePdf:'PDF erstellen',
+                pdfSelectAtLeastOne:'Bitte wählen Sie mindestens eine Person aus.',
+                pdfGeneratedDate:'Erstellt am', pdfScopeLabel:'Umfang',
+                shareModalTitle:'Anlass teilen', shareModalDesc:'Senden Sie diesen Anlass per E-Mail mit Lese- oder Bearbeitungsrechten.',
+                sharePermission:'Zugriffsstufe', roleRead:'Nur lesen', roleReadDesc:'Kann die Liste ansehen, aber nicht ändern.',
+                roleEditor:'Bearbeiter', roleEditorDesc:'Kann Geschenke hinzufügen, bearbeiten und abhaken.',
+                shareEmailLabel:'E-Mail-Adresse des Empfängers', shareCodeTitle:'Synchronisierungslink / -code',
+                copyLink:'Link kopieren', linkCopied:'Freigabelink kopiert', sendByMail:'Per E-Mail senden',
+                importModalTitle:'Geteilten Anlass importieren', importModalDesc:'Fügen Sie den per E-Mail erhaltenen Link oder Code ein.',
+                importInputLabel:'Freigabelink oder -code *', importAction:'Importieren',
+                importSuccess:'Geteilter Anlass importiert', importInvalid:'Ungültiger Freigabelink oder -code',
                 themes:{neutralGray:'Neutralgrau',forest:'Tannengrün',midnight:'Mitternachtsblau',burntOrange:'Gebranntes Orange',burgundy:'Bordeaux',plum:'Pflaume',terracotta:'Terrakotta',teal:'Petrol',espresso:'Espresso',slate:'Schiefer',olive:'Dunkeloliv',birthday:'Geburtstag',christmas:'Weihnachten'}
             },
             el: {
@@ -662,6 +893,23 @@
                 deleteFolderConfirmTitle:'¿Eliminar esta carpeta?', deleteFolderConfirmText:(n)=>`Se eliminarán la carpeta «${n}» y todos sus regalos.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} comprado${a>1?'s':''}`, globalBought:(a,tot)=>`${a} / ${tot} regalo${tot>1?'s':''} comprado${a>1?'s':''}`,
                 wrappedCount:(n)=>`${n} envuelto${n>1?'s':''}`, giftCount:(n)=>`${n} regalo${n!==1?'s':''}`,
+                exportPdf:'Exportar PDF', share:'Compartir', importShared:'Importar compartido',
+                readOnlyNotice:'Modo solo lectura — Estás viendo un evento compartido.',
+                badgeReadOnly:'Solo lectura', badgeEditor:'Compartido · Editor',
+                pdfModalTitle:'Exportar a PDF', pdfModalDesc:'Elige a quién incluir en el resumen.',
+                pdfScopeAll:'Todo el mundo', pdfScopeSelected:'1 persona o un grupo',
+                pdfSelectPeople:'Seleccionar destinatarios:', pdfCheckAll:'Marcar todos', pdfUncheckAll:'Desmarcar todos',
+                pdfIncludePrices:'Mostrar precios y presupuesto en el PDF', generatePdf:'Generar PDF',
+                pdfSelectAtLeastOne:'Selecciona al menos una persona.',
+                pdfGeneratedDate:'Generado el', pdfScopeLabel:'Alcance',
+                shareModalTitle:'Compartir evento', shareModalDesc:'Envía este evento por correo en modo lectura o editor.',
+                sharePermission:'Nivel de acceso', roleRead:'Solo lectura', roleReadDesc:'Puede ver la lista sin modificarla.',
+                roleEditor:'Editor', roleEditorDesc:'Puede añadir, editar y actualizar regalos.',
+                shareEmailLabel:'Correo electrónico del destinatario', shareCodeTitle:'Enlace / Código de sincronización',
+                copyLink:'Copiar enlace', linkCopied:'Enlace copiado', sendByMail:'Enviar por correo',
+                importModalTitle:'Importar evento compartido', importModalDesc:'Pega el enlace o código recibido por correo para abrir la carpeta.',
+                importInputLabel:'Enlace o código compartido *', importAction:'Importar',
+                importSuccess:'Evento compartido importado', importInvalid:'Enlace o código no válido',
                 themes:{neutralGray:'Gris neutro',forest:'Verde abeto',midnight:'Azul medianoche',burntOrange:'Naranja tostado',burgundy:'Burdeos',plum:'Ciruela',terracotta:'Terracota',teal:'Verde azulado',espresso:'Espresso',slate:'Pizarra',olive:'Oliva oscuro',birthday:'Cumpleaños',christmas:'Navidad'}
             },
             et: {
@@ -842,6 +1090,23 @@
                 deleteFolderConfirmTitle:'Eliminare questa cartella?', deleteFolderConfirmText:(n)=>`La cartella «${n}» e tutti i suoi regali verranno eliminati.`,
                 boughtSummary:(a,tot)=>`${a} / ${tot} acquistat${a>1?'i':'o'}`, globalBought:(a,tot)=>`${a} / ${tot} regal${tot>1?'i':'o'} acquistat${a>1?'i':'o'}`,
                 wrappedCount:(n)=>`${n} incartat${n>1?'i':'o'}`, giftCount:(n)=>`${n} regal${n!==1?'i':'o'}`,
+                exportPdf:'Esporta PDF', share:'Condividi', importShared:'Importa condiviso',
+                readOnlyNotice:'Modalità sola lettura — Stai visualizzando un evento condiviso.',
+                badgeReadOnly:'Sola lettura', badgeEditor:'Condiviso · Editor',
+                pdfModalTitle:'Esporta in PDF', pdfModalDesc:'Scegli chi includere nel riepilogo.',
+                pdfScopeAll:'Tutti', pdfScopeSelected:'1 persona o un gruppo',
+                pdfSelectPeople:'Seleziona destinatari:', pdfCheckAll:'Seleziona tutti', pdfUncheckAll:'Deseleziona tutti',
+                pdfIncludePrices:'Mostra prezzi e budget nel PDF', generatePdf:'Genera PDF',
+                pdfSelectAtLeastOne:'Seleziona almeno una persona.',
+                pdfGeneratedDate:'Generato il', pdfScopeLabel:'Ambito',
+                shareModalTitle:'Condividi evento', shareModalDesc:'Invia questo evento via email in sola lettura o come editor.',
+                sharePermission:'Livello di accesso', roleRead:'Sola lettura', roleReadDesc:'Può consultare la lista senza modificarla.',
+                roleEditor:'Editor', roleEditorDesc:'Può aggiungere, modificare e aggiornare i regali.',
+                shareEmailLabel:'Indirizzo email del destinatario', shareCodeTitle:'Link / Codice di sincronizzazione',
+                copyLink:'Copia link', linkCopied:'Link copiato', sendByMail:'Invia via email',
+                importModalTitle:'Importa evento condiviso', importModalDesc:'Incolla il link o il codice ricevuto via email per aprire la cartella.',
+                importInputLabel:'Link o codice di condivisione *', importAction:'Importa',
+                importSuccess:'Evento condiviso importato', importInvalid:'Link o codice non valido',
                 themes:{neutralGray:'Grigio neutro',forest:'Verde abete',midnight:'Blu notte',burntOrange:'Arancione bruciato',burgundy:'Bordeaux',plum:'Prugna',terracotta:'Terracotta',teal:'Ottanio',espresso:'Espresso',slate:'Ardesia',olive:'Oliva scuro',birthday:'Compleanno',christmas:'Natale'}
             },
             lt: {
@@ -1380,6 +1645,38 @@
             const so = document.getElementById('giftStatus').options;
             so[0].textContent = t('statusIdea'); so[1].textContent = t('statusFind'); so[2].textContent = t('statusBought'); so[3].textContent = t('statusWrapped');
 
+            setText('lblExportPdfBtn', 'exportPdf');
+            setText('lblShareBtn', 'share');
+            setText('lblImportSharedBtn', 'importShared');
+            setText('lblReadOnlyNotice', 'readOnlyNotice');
+            setText('lblPdfModalTitle', 'pdfModalTitle');
+            setText('lblPdfModalDesc', 'pdfModalDesc');
+            setText('lblPdfScopeAll', 'pdfScopeAll');
+            setText('lblPdfScopeSelected', 'pdfScopeSelected');
+            setText('lblPdfSelectPeople', 'pdfSelectPeople');
+            setText('pdfSelectAllPeopleBtn', 'pdfCheckAll');
+            setText('pdfDeselectAllPeopleBtn', 'pdfUncheckAll');
+            setText('lblPdfIncludePrices', 'pdfIncludePrices');
+            setText('cancelPdfExportBtn', 'cancel');
+            setText('lblGeneratePdfBtn', 'generatePdf');
+            setText('lblShareModalTitle', 'shareModalTitle');
+            setText('lblShareModalDesc', 'shareModalDesc');
+            setText('lblSharePermission', 'sharePermission');
+            setText('lblRoleRead', 'roleRead');
+            setText('lblRoleReadDesc', 'roleReadDesc');
+            setText('lblRoleEditor', 'roleEditor');
+            setText('lblRoleEditorDesc', 'roleEditorDesc');
+            setText('lblShareEmail', 'shareEmailLabel');
+            setText('lblShareCodeTitle', 'shareCodeTitle');
+            setText('lblCopyShareBtn', 'copyLink');
+            setText('cancelShareModalBtn', 'cancel');
+            setText('lblSendByMailBtn', 'sendByMail');
+            setText('lblImportModalTitle', 'importModalTitle');
+            setText('lblImportModalDesc', 'importModalDesc');
+            setText('lblImportInput', 'importInputLabel');
+            setText('cancelImportModalBtn', 'cancel');
+            setText('lblImportActionBtn', 'importAction');
+
             const label = document.getElementById('currentThemeNameLabel');
             if (label) label.textContent = themeName(activeThemeId);
 
@@ -1487,7 +1784,11 @@
                     <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color:${themeColor};"></div>
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-3">
-                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center border border-white/15 shrink-0" style="background-color:${themeColor}55;"><i data-lucide="folder-heart" class="w-5 h-5 text-white"></i></div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center border border-white/15 shrink-0" style="background-color:${themeColor}55;"><i data-lucide="folder-heart" class="w-5 h-5 text-white"></i></div>
+                                ${evt.role === 'read' ? `<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">${escapeHtml(t('badgeReadOnly'))}</span>` : ''}
+                                ${evt.role === 'editor' ? `<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">${escapeHtml(t('badgeEditor'))}</span>` : ''}
+                            </div>
                             <button data-edit-event-card="${evt.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                         </div>
                         <h2 class="font-serif text-2xl font-bold text-white group-hover:text-status-idea transition-colors leading-tight">${escapeHtml(evt.name)}</h2>
@@ -1505,6 +1806,10 @@
 
         function renderEventView() {
             const evt = getActiveEvent(); if (!evt) return showHomeView();
+            const isReadOnly = evt.role === 'read';
+            document.getElementById('readOnlyBanner').classList.toggle('hidden', !isReadOnly);
+            document.getElementById('openAddGiftModalBtn').classList.toggle('hidden', isReadOnly);
+            document.getElementById('editEventSettingsBtn').classList.toggle('hidden', isReadOnly);
             document.getElementById('eventTitle').textContent = evt.name;
             document.getElementById('eventSubtitle').textContent = evt.description || t('defaultEventSubtitle');
             document.title = `${evt.name} - ${t('homeTitle')}`;
@@ -1580,14 +1885,17 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <select data-quick-status="${item.id}" class="text-xs font-medium px-2.5 py-1.5 rounded-full border ${meta.bg} ${meta.color} ${meta.border} focus:outline-none cursor-pointer">
-                                <option class="bg-[#111] text-white" value="idea" ${item.status==='idea'?'selected':''}>${escapeHtml(statusLabel('idea'))}</option>
-                                <option class="bg-[#111] text-white" value="find" ${item.status==='find'?'selected':''}>${escapeHtml(statusLabel('find'))}</option>
-                                <option class="bg-[#111] text-white" value="bought" ${item.status==='bought'?'selected':''}>${escapeHtml(statusLabel('bought'))}</option>
-                                <option class="bg-[#111] text-white" value="wrapped" ${item.status==='wrapped'?'selected':''}>${escapeHtml(statusLabel('wrapped'))}</option>
-                            </select>
-                            <button data-edit-gift="${item.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/75 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button data-delete-gift="${item.id}" title="${escapeHtml(t('delete'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-status-wrapped"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            ${(getActiveEvent()?.role === 'read')
+                                ? `<span class="text-xs font-medium px-3 py-1.5 rounded-full border ${meta.bg} ${meta.color} ${meta.border}">${escapeHtml(statusLabel(item.status))}</span>`
+                                : `<select data-quick-status="${item.id}" class="text-xs font-medium px-2.5 py-1.5 rounded-full border ${meta.bg} ${meta.color} ${meta.border} focus:outline-none cursor-pointer">
+                                    <option class="bg-[#111] text-white" value="idea" ${item.status==='idea'?'selected':''}>${escapeHtml(statusLabel('idea'))}</option>
+                                    <option class="bg-[#111] text-white" value="find" ${item.status==='find'?'selected':''}>${escapeHtml(statusLabel('find'))}</option>
+                                    <option class="bg-[#111] text-white" value="bought" ${item.status==='bought'?'selected':''}>${escapeHtml(statusLabel('bought'))}</option>
+                                    <option class="bg-[#111] text-white" value="wrapped" ${item.status==='wrapped'?'selected':''}>${escapeHtml(statusLabel('wrapped'))}</option>
+                                </select>
+                                <button data-edit-gift="${item.id}" title="${escapeHtml(t('edit'))}" class="surface-elevated p-2 rounded-full text-white/75 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button data-delete-gift="${item.id}" title="${escapeHtml(t('delete'))}" class="surface-elevated p-2 rounded-full text-white/60 hover:text-status-wrapped"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+                            }
                         </div>
                     </div>`;
                 }).join('');
@@ -1755,10 +2063,306 @@
             renderFilterChips(); renderGiftList(evt.gifts); lucide.createIcons();
         });
 
+
+        // --- PDF EXPORT LOGIC ---
+        const pdfExportModal = document.getElementById('pdfExportModal');
+        function openPdfExportModal() {
+            const evt = getActiveEvent(); if (!evt) return;
+            const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+            const recipients = [...new Set(gifts.map(g => g.recipient?.trim() || t('noName')))].sort((a, b) => a.localeCompare(b, activeLang));
+            const box = document.getElementById('pdfRecipientsCheckboxes');
+            box.innerHTML = recipients.map(name => `
+                <label class="flex items-center gap-2 p-2 rounded-xl bg-black/25 border border-white/10 text-xs text-white cursor-pointer hover:bg-black/40">
+                    <input type="checkbox" name="pdfRecipientPick" value="${escapeHtml(name)}" checked class="accent-amber-400 w-3.5 h-3.5">
+                    <span class="truncate">${escapeHtml(name)}</span>
+                </label>
+            `).join('');
+            document.querySelector('input[name="pdfScope"][value="all"]').checked = true;
+            document.getElementById('pdfRecipientsBox').classList.add('hidden');
+            pdfExportModal.classList.remove('hidden');
+            pdfExportModal.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closePdfExportModal() {
+            pdfExportModal.classList.add('hidden');
+            pdfExportModal.classList.remove('flex');
+        }
+        document.getElementById('openPdfExportModalBtn').addEventListener('click', openPdfExportModal);
+        document.getElementById('closePdfExportModalBtn').addEventListener('click', closePdfExportModal);
+        document.getElementById('cancelPdfExportBtn').addEventListener('click', closePdfExportModal);
+        document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                document.getElementById('pdfRecipientsBox').classList.toggle('hidden', e.target.value !== 'selected');
+            });
+        });
+        document.getElementById('pdfSelectAllPeopleBtn').addEventListener('click', () => {
+            document.querySelectorAll('input[name="pdfRecipientPick"]').forEach(cb => cb.checked = true);
+        });
+        document.getElementById('pdfDeselectAllPeopleBtn').addEventListener('click', () => {
+            document.querySelectorAll('input[name="pdfRecipientPick"]').forEach(cb => cb.checked = false);
+        });
+
+        document.getElementById('confirmPdfExportBtn').addEventListener('click', () => {
+            const evt = getActiveEvent(); if (!evt) return;
+            const scope = document.querySelector('input[name="pdfScope"]:checked')?.value || 'all';
+            const includePrices = document.getElementById('pdfIncludePrices').checked;
+            let gifts = Array.isArray(evt.gifts) ? [...evt.gifts] : [];
+            let scopeText = t('pdfScopeAll');
+
+            if (scope === 'selected') {
+                const picked = [...document.querySelectorAll('input[name="pdfRecipientPick"]:checked')].map(cb => cb.value);
+                if (picked.length === 0) {
+                    showToast(t('pdfSelectAtLeastOne'));
+                    return;
+                }
+                gifts = gifts.filter(g => picked.includes(g.recipient?.trim() || t('noName')));
+                scopeText = picked.join(', ');
+            }
+
+            const total = gifts.length;
+            const acquired = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').length;
+            const wrapped = gifts.filter(g => g.status === 'wrapped').length;
+            const spent = gifts.filter(g => g.status === 'bought' || g.status === 'wrapped').reduce((s, g) => s + (Number(g.price) || 0), 0);
+            const estimated = gifts.reduce((s, g) => s + (Number(g.price) || 0), 0);
+            const todayStr = new Date().toLocaleDateString(t('locale'), { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const groups = {};
+            gifts.forEach(g => {
+                const n = g.recipient?.trim() || t('noName');
+                (groups[n] = groups[n] || []).push(g);
+            });
+            const sortedNames = Object.keys(groups).sort((a, b) => a.localeCompare(b, activeLang));
+
+            const statusBadgePrint = (st) => {
+                const colors = {
+                    idea: 'background:#fef3c7;color:#92400e;border:1px solid #f59e0b;',
+                    find: 'background:#f1f5f9;color:#334155;border:1px solid #94a3b8;',
+                    bought: 'background:#dcfce7;color:#166534;border:1px solid #22c55e;',
+                    wrapped: 'background:#ffe4e6;color:#9f1239;border:1px solid #f43f5e;'
+                };
+                return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;${colors[st] || colors.idea}">${escapeHtml(statusLabel(st))}</span>`;
+            };
+
+            const sectionsHtml = sortedNames.map(name => {
+                const items = groups[name];
+                const groupSum = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+                const rows = items.map(item => `
+                    <tr style="border-bottom:1px solid #e5e7eb;">
+                        <td style="padding:8px 10px;font-weight:500;color:#111827;">${escapeHtml(item.title)}</td>
+                        <td style="padding:8px 10px;">${statusBadgePrint(item.status)}</td>
+                        <td style="padding:8px 10px;font-size:12px;color:#4b5563;">${escapeHtml(item.notes || '—')}</td>
+                        ${includePrices ? `<td style="padding:8px 10px;text-align:right;font-weight:600;color:#111827;">${formatEuro(item.price)}</td>` : ''}
+                    </tr>
+                `).join('');
+
+                return `
+                    <div style="margin-bottom:20px;border:1px solid #d1d5db;border-radius:12px;overflow:hidden;page-break-inside:avoid;">
+                        <div style="background:#f3f4f6;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d1d5db;">
+                            <strong style="font-size:15px;color:#111827;">${escapeHtml(name)} (${T[activeLang].giftCount(items.length)})</strong>
+                            ${includePrices ? `<span style="font-size:13px;font-weight:700;color:#374151;">${formatEuro(groupSum)}</span>` : ''}
+                        </div>
+                        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                            <thead>
+                                <tr style="background:#f9fafb;text-align:left;font-size:11px;text-transform:uppercase;color:#6b7280;border-bottom:1px solid #e5e7eb;">
+                                    <th style="padding:7px 10px;">${escapeHtml(t('giftTitleLabel').replace(' *', ''))}</th>
+                                    <th style="padding:7px 10px;">${escapeHtml(t('statusLabel'))}</th>
+                                    <th style="padding:7px 10px;">${escapeHtml(t('notesLabel').replace(' (optional)', '').replace(' (optionnel)', ''))}</th>
+                                    ${includePrices ? `<th style="padding:7px 10px;text-align:right;">${escapeHtml(t('spent'))} / ${escapeHtml(t('estimated'))}</th>` : ''}
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+
+            const printContainer = document.getElementById('printReportContainer');
+            printContainer.innerHTML = `
+                <div style="border-bottom:2px solid #111827;padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;">
+                    <div>
+                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#6b7280;font-weight:700;">${escapeHtml(t('homeTitle'))}</div>
+                        <h1 style="font-size:26px;font-weight:700;margin:4px 0;color:#111827;">${escapeHtml(evt.name)}</h1>
+                        ${evt.description ? `<p style="font-size:13px;color:#4b5563;margin:0;">${escapeHtml(evt.description)}</p>` : ''}
+                    </div>
+                    <div style="text-align:right;font-size:12px;color:#4b5563;">
+                        <div>${escapeHtml(t('pdfGeneratedDate'))} : <strong>${escapeHtml(todayStr)}</strong></div>
+                        <div>${escapeHtml(t('pdfScopeLabel'))} : <strong>${escapeHtml(scopeText)}</strong></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;">
+                    <div><strong>${escapeHtml(T[activeLang].globalBought(acquired, total))}</strong></div>
+                    <div>·</div>
+                    <div>${escapeHtml(T[activeLang].wrappedCount(wrapped))}</div>
+                    ${includePrices ? `
+                        <div>·</div>
+                        <div>${escapeHtml(t('spent'))} : <strong>${formatEuro(spent)}</strong> / ${escapeHtml(t('estimated'))} : <strong>${formatEuro(estimated)}</strong></div>
+                    ` : ''}
+                </div>
+                ${sectionsHtml}
+            `;
+
+            closePdfExportModal();
+            setTimeout(() => window.print(), 120);
+        });
+
+        // --- SHARE & IMPORT EVENT LOGIC ---
+        function encodeSharePayload(evt, role) {
+            const payload = {
+                v: 1,
+                role: role === 'editor' ? 'editor' : 'read',
+                event: {
+                    id: evt.id,
+                    name: evt.name,
+                    description: evt.description || '',
+                    targetBudget: evt.targetBudget || 0,
+                    color: evt.color || 'neutralGray',
+                    gifts: Array.isArray(evt.gifts) ? evt.gifts : []
+                }
+            };
+            const jsonStr = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binStr = '';
+            bytes.forEach(b => binStr += String.fromCharCode(b));
+            return btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeSharePayload(rawInput) {
+            let token = String(rawInput || '').trim();
+            if (token.includes('share=')) {
+                const match = token.match(/[?&#]share=([A-Za-z0-9\-_]+)/);
+                if (match) token = match[1];
+            }
+            token = token.replace(/-/g, '+').replace(/_/g, '/');
+            while (token.length % 4) token += '=';
+            const binStr = atob(token);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+            const jsonStr = new TextDecoder().decode(bytes);
+            const parsed = JSON.parse(jsonStr);
+            if (!parsed || !parsed.event || !parsed.event.name) throw new Error('Invalid payload');
+            return parsed;
+        }
+
+        function buildShareUrl(evt, role) {
+            const code = encodeSharePayload(evt, role);
+            const base = window.location.href.split('#')[0].split('?')[0];
+            return base.startsWith('http') ? `${base}?share=${code}` : `?share=${code}`;
+        }
+
+        const shareEventModal = document.getElementById('shareEventModal');
+        function refreshShareCodeField() {
+            const evt = getActiveEvent(); if (!evt) return;
+            const role = document.querySelector('input[name="shareRole"]:checked')?.value || 'read';
+            document.getElementById('shareGeneratedCode').value = buildShareUrl(evt, role);
+        }
+        function openShareModal() {
+            const evt = getActiveEvent(); if (!evt) return;
+            document.querySelector('input[name="shareRole"][value="read"]').checked = true;
+            document.getElementById('shareRecipientEmail').value = '';
+            refreshShareCodeField();
+            shareEventModal.classList.remove('hidden');
+            shareEventModal.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeShareModal() {
+            shareEventModal.classList.add('hidden');
+            shareEventModal.classList.remove('flex');
+        }
+        document.getElementById('openShareModalBtn').addEventListener('click', openShareModal);
+        document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+        document.getElementById('cancelShareModalBtn').addEventListener('click', closeShareModal);
+        document.querySelectorAll('input[name="shareRole"]').forEach(r => r.addEventListener('change', refreshShareCodeField));
+
+        document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+            const input = document.getElementById('shareGeneratedCode');
+            input.select();
+            navigator.clipboard?.writeText(input.value).catch(() => document.execCommand('copy'));
+            showToast(t('linkCopied'));
+        });
+
+        document.getElementById('shareEventForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const evt = getActiveEvent(); if (!evt) return;
+            const role = document.querySelector('input[name="shareRole"]:checked')?.value || 'read';
+            const email = document.getElementById('shareRecipientEmail').value.trim();
+            const shareLink = buildShareUrl(evt, role);
+            const roleTitle = role === 'editor' ? t('roleEditor') : t('roleRead');
+            const roleDesc = role === 'editor' ? t('roleEditorDesc') : t('roleReadDesc');
+
+            const gifts = Array.isArray(evt.gifts) ? evt.gifts : [];
+            const summaryLines = gifts.length
+                ? gifts.map(g => `- ${g.recipient}: ${g.title} [${statusLabel(g.status)}]`).join('\n')
+                : '-';
+
+            const subjectFn = T[activeLang]?.shareMailSubject || T.en.shareMailSubject;
+            const bodyFn = T[activeLang]?.shareMailBody || T.en.shareMailBody;
+            const subject = encodeURIComponent(subjectFn(evt.name, roleTitle));
+            const body = encodeURIComponent(bodyFn(evt.name, `${roleTitle} — ${roleDesc}`, summaryLines, shareLink));
+
+            window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+            closeShareModal();
+        });
+
+        // Import Shared Modal & URL param handler
+        const importSharedModal = document.getElementById('importSharedModal');
+        function openImportModal() {
+            document.getElementById('importCodeInput').value = '';
+            importSharedModal.classList.remove('hidden');
+            importSharedModal.classList.add('flex');
+        }
+        function closeImportModal() {
+            importSharedModal.classList.add('hidden');
+            importSharedModal.classList.remove('flex');
+        }
+        document.getElementById('openImportModalBtn').addEventListener('click', openImportModal);
+        document.getElementById('closeImportModalBtn').addEventListener('click', closeImportModal);
+        document.getElementById('cancelImportModalBtn').addEventListener('click', closeImportModal);
+
+        function importSharedEventFromToken(rawToken) {
+            try {
+                const decoded = decodeSharePayload(rawToken);
+                const sharedEvt = decoded.event;
+                const role = decoded.role === 'editor' ? 'editor' : 'read';
+                const newEventObj = {
+                    id: 'shared-' + Date.now(),
+                    name: sharedEvt.name,
+                    description: sharedEvt.description || '',
+                    targetBudget: Number(sharedEvt.targetBudget) || 0,
+                    color: THEMES[sharedEvt.color] ? sharedEvt.color : 'neutralGray',
+                    role: role,
+                    gifts: Array.isArray(sharedEvt.gifts) ? sharedEvt.gifts : []
+                };
+                events.unshift(newEventObj);
+                saveEvents();
+                showToast(t('importSuccess'));
+                openEventView(newEventObj.id);
+                return true;
+            } catch (err) {
+                showToast(t('importInvalid'));
+                return false;
+            }
+        }
+
+        document.getElementById('importSharedForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const raw = document.getElementById('importCodeInput').value;
+            if (importSharedEventFromToken(raw)) closeImportModal();
+        });
+
         populateLangSelects();
         loadState();
         applyTheme(activeThemeId);
         applyLanguage(activeLang);
+
+        // Auto-import if opened via ?share=... link
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('share')) {
+            const shareParam = urlParams.get('share');
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            importSharedEventFromToken(shareParam);
+        }
     </script>
 </body>
 </html>
